@@ -14,6 +14,7 @@ from pathlib import Path
 p = Path("dist/index.html")
 s = p.read_text(encoding="utf-8")
 s = s.replace('<title>KaamKi — Everyday Tools, Made Simple</title>', '<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<title>KaamKi — Free Online Tools for Everyday Tasks</title>')
+s = s.replace("</head>", '<meta name="google-site-verification" content="tLpcd2wXC4hb8-PJw13jJc75lIA3mnq_8xGRHKPcE8U" />\\n</head>', 1)
 s = s.replace('KaamKi offers free, easy online tools including age and percentage calculators, image to PDF, image compression, QR code generation and India form photo utilities.', 'Use KaamKi free online tools for age and percentage calculations, image to PDF, image compression, QR codes, photo resizing and everyday tasks.')
 s = s.replace('<footer>KaamKi © Everyday utility tools · Simple, helpful and free. Where supported, files are processed right in your browser.</footer>', '<footer><strong>KaamKi</strong> · Free everyday online tools<br>Simple, helpful and made for everyday tasks. Where supported, files are processed right in your browser.<br><nav aria-label="Legal"><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a></nav><span>© 2026 KaamKi. All rights reserved.</span></footer>')
 p.write_text(s, encoding="utf-8")
