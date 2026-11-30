@@ -24,6 +24,11 @@ for page in age-calculator image-to-pdf image-compressor percentage-calculator w
 done
 
 # Publish SEO files from the repository root into the Pages output folder.
+# Copy standalone policy pages into the Pages output folder.
+mkdir -p dist/privacy-policy dist/terms
+cp privacy-policy/index.html dist/privacy-policy/index.html
+cp terms/index.html dist/terms/index.html
+
 for file in robots.txt sitemap.xml; do
   if [[ -f "$file" ]]; then
     cp "$file" "dist/$file"
