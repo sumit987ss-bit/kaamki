@@ -191,8 +191,8 @@ def inject_guide(html, slug):
     return re.sub(r'</body\s*>', lambda _: block + '</body>', html, count=1, flags=re.I)
 
 def inject_privacy_reminder(html, slug):
-    # A small reminder on tools that handle files or user-entered content.
-    html = re.sub(r'<!-- KAAMKI-PRIVACY-REMINDER-START -->.*?<!-- KAAMKI-PRIVACY-REMINDER-END -->\\s*', '', html, flags=re.I | re.S)
+    # Add a privacy reminder to tools that accept files or user-entered content.
+    html = re.sub(r'<!-- KAAMKI-PRIVACY-REMINDER-START -->.*?<!-- KAAMKI-PRIVACY-REMINDER-END -->\s*', '', html, flags=re.I | re.S)
     file_tools = {"image-to-pdf", "image-compressor", "qr-code-generator", "photo-size-reducer", "signature-resizer", "passport-photo-crop", "jpg-png-converter", "word-counter"}
     if slug not in file_tools:
         return html
@@ -202,10 +202,10 @@ def inject_privacy_reminder(html, slug):
         '<strong>Privacy reminder:</strong> Avoid using this tool with confidential files or sensitive information. '
         'Review the result before sharing or uploading it elsewhere.</aside>'
     )
-    block = '<!-- KAAMKI-PRIVACY-REMINDER-START -->\\n' + notice + '\\n<!-- KAAMKI-PRIVACY-REMINDER-END -->\\n'
-    if not re.search(r'</body\\s*>', html, flags=re.I):
+    block = '<!-- KAAMKI-PRIVACY-REMINDER-START -->\n' + notice + '\n<!-- KAAMKI-PRIVACY-REMINDER-END -->\n'
+    if not re.search(r'</body\s*>', html, flags=re.I):
         raise SystemExit(f"Privacy build failed: missing body closing tag for {slug}")
-    return re.sub(r'</body\\s*>', lambda _: block + '</body>', html, count=1, flags=re.I)
+    return re.sub(r'</body\s*>', lambda _: block + '</body>', html, count=1, flags=re.I)
 
 for slug, meta in PAGES.items():
     page = Path("dist") / slug / "index.html" if slug else Path("dist/index.html")
@@ -247,4 +247,5 @@ cp privacy-policy/index.html dist/privacy-policy/index.html
 cp terms/index.html dist/terms/index.html
 cp favicon.svg dist/favicon.svg
 for file in robots.txt sitemap.xml; do if [[ -f "$file" ]]; then cp "$file" "dist/$file"; fi; done
+if [[ -f "_headers" ]]; then cp "_headers" "dist/_headers"; fi
 echo "KaamKi V10 verified: homepage, all 10 tool pages, branding, favicon and policy pages are ready in dist."
