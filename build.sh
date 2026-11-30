@@ -98,6 +98,98 @@ def set_meta(html, title, description, url, is_home=False):
         html = html.replace('<footer>KaamKi © Everyday utility tools · Simple, helpful and free. Where supported, files are processed right in your browser.</footer>', '<footer><strong>KaamKi</strong> · Free everyday online tools<br>Simple, helpful and made for everyday tasks. Where supported, files are processed right in your browser.<br><nav aria-label="Legal"><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a></nav><span>© 2026 KaamKi. All rights reserved.</span></footer>')
     return html
 
+
+# Helpful, page-specific guides for the three strongest India-focused use cases.
+# Keep this content visible, useful and distinct from the tool controls.
+GUIDES = {
+    "photo-size-reducer": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to reduce a photo to a target KB size</h2>
+  <p>When an online form sets a file-size limit, a photo may need to be smaller before it can be uploaded. KaamKi's Photo Size Reducer helps you work towards a target file size while keeping the image usable.</p>
+  <h3>How to use the photo size reducer</h3>
+  <ol>
+    <li>Choose the photo you want to prepare from your device.</li>
+    <li>Enter the maximum file size requested by the form, in KB.</li>
+    <li>Use the available controls to reduce the file size and review the result.</li>
+    <li>Download the result and check its file size and appearance before uploading.</li>
+  </ol>
+  <h3>Tips for getting a usable result</h3>
+  <ul>
+    <li>Start with a clear, well-lit original image; avoid repeatedly compressing the same file.</li>
+    <li>If the image becomes difficult to read, try a slightly larger target if the form permits it.</li>
+    <li>Check whether the application asks for JPG, PNG or another format as well as a KB limit.</li>
+    <li>Do not assume a target size is accepted by every portal. Follow the exact instructions shown on the application website.</li>
+  </ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Will the photo always reach the exact KB value?</summary><p>Not necessarily. The final size depends on image dimensions, format and image content. Treat the target as a size goal, then check the downloaded file.</p></details>
+  <details><summary>Does a smaller file always mean a better upload?</summary><p>No. A very small file can lose useful detail. Stay within the portal's limit while keeping text, faces and important details clear.</p></details>
+  <details><summary>What size should I choose for an application?</summary><p>Use the file-size and format requirements published by that specific application or authority. Requirements can differ between forms.</p></details>
+  <p><strong>Related KaamKi tools:</strong> <a href="/passport-photo-crop/">Passport Photo Crop</a> · <a href="/signature-resizer/">Signature Resizer</a> · <a href="/image-compressor/">Image Compressor</a></p>
+</section>
+""",
+    "passport-photo-crop": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">Prepare a 35×45 mm passport-size photo online</h2>
+  <p>Some forms request a portrait photo in a specific size. This KaamKi tool helps crop an image to a 35×45 mm layout. That dimension is common in some applications, but it is not a universal passport-photo rule.</p>
+  <h3>How to crop your photo</h3>
+  <ol>
+    <li>Select a clear portrait photo from your device.</li>
+    <li>Position the crop so your face is comfortably inside the frame and not cut off.</li>
+    <li>Review the preview carefully, including the top of the head and shoulders.</li>
+    <li>Download the cropped image and confirm the file format and dimensions required by your application.</li>
+  </ol>
+  <h3>Before you upload</h3>
+  <ul>
+    <li>Use even lighting and a sharp, unfiltered photo.</li>
+    <li>Keep the face unobstructed and follow the background and expression rules stated by the receiving authority.</li>
+    <li>Check whether the portal specifies pixels, millimetres, file type, file size or a recent-photo rule.</li>
+    <li>Do not rely on 35×45 mm alone: some authorities and online forms use different dimensions and photo standards.</li>
+  </ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Is 35×45 mm accepted everywhere?</summary><p>No. Photo requirements vary by country, authority and application. Always check the official instructions for the form you are submitting.</p></details>
+  <details><summary>Does cropping guarantee that my photo meets official rules?</summary><p>No. Cropping sets the frame, but it cannot verify every rule about background, lighting, image age, face position or identity-document standards.</p></details>
+  <details><summary>Should I check the downloaded image?</summary><p>Yes. Open the saved file and confirm that it looks clear and matches the dimensions, format and file-size limits requested by the portal.</p></details>
+  <p><strong>Related KaamKi tools:</strong> <a href="/photo-size-reducer/">Photo Size Reducer</a> · <a href="/signature-resizer/">Signature Resizer</a> · <a href="/image-to-pdf/">Image to PDF</a></p>
+</section>
+""",
+    "signature-resizer": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to resize a signature image to custom dimensions</h2>
+  <p>Online applications sometimes ask for a scanned signature with specific width and height limits. KaamKi's Signature Resizer helps prepare an image at custom dimensions so you can check it against those instructions.</p>
+  <h3>How to resize your signature</h3>
+  <ol>
+    <li>Prepare a clear image of your signature on a plain, uncluttered background.</li>
+    <li>Select the image in the Signature Resizer.</li>
+    <li>Enter the width and height requested by the application.</li>
+    <li>Review the preview, download the result and check its saved dimensions.</li>
+  </ol>
+  <h3>Important checks before submitting</h3>
+  <ul>
+    <li>Use your own signature and make sure it is legible at the final size.</li>
+    <li>Check whether the portal specifies pixels, centimetres, file format, file size or background colour.</li>
+    <li>Resizing changes image dimensions; it does not automatically satisfy every portal's file-size or signature rules.</li>
+    <li>Never upload a signature to a website unless you trust the service and understand how the file is handled.</li>
+  </ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>What dimensions should I enter?</summary><p>Use the exact width and height stated in the official application instructions. There is no single standard for every form.</p></details>
+  <details><summary>Will resizing change the signature itself?</summary><p>Resizing changes the image's displayed pixel dimensions. If the source is small or blurry, enlarging it cannot restore detail that was not present in the original.</p></details>
+  <details><summary>Why should I check the downloaded file?</summary><p>Some portals enforce both dimensions and file-size limits. Check the saved image properties and preview it before submitting.</p></details>
+  <p><strong>Related KaamKi tools:</strong> <a href="/photo-size-reducer/">Photo Size Reducer</a> · <a href="/passport-photo-crop/">Passport Photo Crop</a> · <a href="/jpg-png-converter/">JPG/PNG Converter</a></p>
+</section>
+""",
+}
+
+def inject_guide(html, slug):
+    # Remove a prior generated guide so the build stays repeatable.
+    html = re.sub(r'<!-- KAAMKI-GUIDE-START -->.*?<!-- KAAMKI-GUIDE-END -->\s*', '', html, flags=re.I | re.S)
+    guide = GUIDES.get(slug)
+    if not guide:
+        return html
+    block = '<!-- KAAMKI-GUIDE-START -->\n' + guide.strip() + '\n<!-- KAAMKI-GUIDE-END -->\n'
+    if not re.search(r'</body\s*>', html, flags=re.I):
+        raise SystemExit(f"SEO build failed: missing body closing tag for {slug}")
+    return re.sub(r'</body\s*>', lambda _: block + '</body>', html, count=1, flags=re.I)
+
 for slug, meta in PAGES.items():
     page = Path("dist") / slug / "index.html" if slug else Path("dist/index.html")
     if not page.is_file():
@@ -107,6 +199,7 @@ for slug, meta in PAGES.items():
     if not re.search(r"<title>.*?</title>", html, flags=re.I | re.S):
         raise SystemExit(f"SEO build failed: missing title element in {page}")
     html = set_meta(html, meta["title"], meta["description"], url, is_home=(slug == ""))
+    html = inject_guide(html, slug)
     page.write_text(html, encoding="utf-8")
 
 # Add accurate WebApplication structured data for each actual tool page.
