@@ -190,6 +190,23 @@ def inject_guide(html, slug):
         raise SystemExit(f"SEO build failed: missing body closing tag for {slug}")
     return re.sub(r'</body\s*>', lambda _: block + '</body>', html, count=1, flags=re.I)
 
+def inject_privacy_reminder(html, slug):
+    # A small reminder on tools that handle files or user-entered content.
+    html = re.sub(r'<!-- KAAMKI-PRIVACY-REMINDER-START -->.*?<!-- KAAMKI-PRIVACY-REMINDER-END -->\\s*', '', html, flags=re.I | re.S)
+    file_tools = {"image-to-pdf", "image-compressor", "qr-code-generator", "photo-size-reducer", "signature-resizer", "passport-photo-crop", "jpg-png-converter", "word-counter"}
+    if slug not in file_tools:
+        return html
+    notice = (
+        '<aside class="kaamki-privacy-reminder" role="note" '
+        'style="margin:16px auto;padding:12px 14px;border:1px solid #dbe3ef;border-radius:12px;background:#f7faff;color:#334155;font:14px/1.5 system-ui;max-width:960px">'
+        '<strong>Privacy reminder:</strong> Avoid using this tool with confidential files or sensitive information. '
+        'Review the result before sharing or uploading it elsewhere.</aside>'
+    )
+    block = '<!-- KAAMKI-PRIVACY-REMINDER-START -->\\n' + notice + '\\n<!-- KAAMKI-PRIVACY-REMINDER-END -->\\n'
+    if not re.search(r'</body\\s*>', html, flags=re.I):
+        raise SystemExit(f"Privacy build failed: missing body closing tag for {slug}")
+    return re.sub(r'</body\\s*>', lambda _: block + '</body>', html, count=1, flags=re.I)
+
 for slug, meta in PAGES.items():
     page = Path("dist") / slug / "index.html" if slug else Path("dist/index.html")
     if not page.is_file():
@@ -200,6 +217,7 @@ for slug, meta in PAGES.items():
         raise SystemExit(f"SEO build failed: missing title element in {page}")
     html = set_meta(html, meta["title"], meta["description"], url, is_home=(slug == ""))
     html = inject_guide(html, slug)
+    html = inject_privacy_reminder(html, slug)
     page.write_text(html, encoding="utf-8")
 
 # Add accurate WebApplication structured data for each actual tool page.
