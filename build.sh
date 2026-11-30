@@ -62,6 +62,27 @@ PAGES = {
     },
 }
 
+def defer_noncritical_vendor_scripts(html):
+    # Keep jsPDF and QRCode out of the parser-blocking path.
+    # defer preserves execution order and runs before DOMContentLoaded.
+    targets = ("jspdf.umd.min.js", "qrcode.min.js")
+
+    def update_tag(match):
+        tag = match.group(0)
+        if not any(name in tag.lower() for name in targets):
+            return tag
+        if re.search(r"\\b(?:async|defer)\\b", tag, flags=re.I):
+            return tag
+        return re.sub(r"<script\\b", "<script defer", tag, count=1, flags=re.I)
+
+    return re.sub(
+        r"<script\\b[^>]*\\bsrc\\s*=\\s*(['\"])[^'\"]*(?:jspdf\\.umd\\.min\\.js|qrcode\\.min\\.js)[^'\"]*\\1[^>]*>\\s*</script\\s*>",
+        update_tag,
+        html,
+        flags=re.I | re.S,
+    )
+
+
 def set_meta(html, title, description, url, is_home=False):
     html = re.sub(r"<title>.*?</title>", "<title>" + title + "</title>", html, count=1, flags=re.I | re.S)
     desc_tag = '<meta name="description" content="' + description.replace("&", "&amp;").replace('"', "&quot;") + '">'
@@ -213,6 +234,7 @@ for slug, meta in PAGES.items():
         raise SystemExit(f"SEO build failed: missing {page}")
     url = BASE + (f"/{slug}/" if slug else "/")
     html = page.read_text(encoding="utf-8")
+    html = defer_noncritical_vendor_scripts(html)
     if not re.search(r"<title>.*?</title>", html, flags=re.I | re.S):
         raise SystemExit(f"SEO build failed: missing title element in {page}")
     html = set_meta(html, meta["title"], meta["description"], url, is_home=(slug == ""))
