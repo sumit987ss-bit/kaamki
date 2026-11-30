@@ -23,4 +23,11 @@ for page in age-calculator image-to-pdf image-compressor percentage-calculator w
   fi
 done
 
+# Publish SEO files from the repository root into the Pages output folder.
+for file in robots.txt sitemap.xml; do
+  if [[ -f "$file" ]]; then
+    cp "$file" "dist/$file"
+  fi
+done
+
 echo "KaamKi V10 verified: homepage and all 10 tool pages are ready in dist/."
