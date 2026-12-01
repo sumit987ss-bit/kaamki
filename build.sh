@@ -198,6 +198,113 @@ GUIDES = {
   <p><strong>Related KaamKi tools:</strong> <a href="/photo-size-reducer/">Photo Size Reducer</a> · <a href="/passport-photo-crop/">Passport Photo Crop</a> · <a href="/jpg-png-converter/">JPG/PNG Converter</a></p>
 </section>
 """,
+
+    "image-to-pdf": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to convert JPG and PNG images into one PDF</h2>
+  <p>Converting photos or scanned pages into a PDF can make them easier to submit, share and keep together. Use this tool to prepare a PDF from supported image files.</p>
+  <h3>Steps to create an image PDF</h3>
+  <ol><li>Choose the JPG or PNG images you want to include.</li><li>Check that each image is clear and correctly oriented.</li><li>Arrange or review the selected images using the tool's available controls.</li><li>Create the PDF, open the downloaded file and check every page before sharing it.</li></ol>
+  <h3>Helpful tips</h3>
+  <ul><li>Use sharp, well-lit scans so text remains readable.</li><li>Crop unnecessary borders before converting if needed.</li><li>Check page order, orientation and file size before uploading to a form.</li><li>Keep an original copy of important documents.</li></ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Can I combine several images into one PDF?</summary><p>Use the image selection and PDF creation controls provided by the tool, then verify the downloaded document contains the intended pages.</p></details>
+  <details><summary>Why does my PDF look blurry?</summary><p>The PDF cannot restore detail missing from the original image. Start with a higher-quality photo or scan.</p></details>
+  <details><summary>Will every application accept the same PDF?</summary><p>No. Check the receiving portal's rules for file size, page count, orientation and accepted formats.</p></details>
+  <p><strong>Related tools:</strong> <a href="/image-compressor/">Image Compressor</a> · <a href="/jpg-png-converter/">JPG/PNG Converter</a> · <a href="/photo-size-reducer/">Photo Size Reducer</a></p>
+</section>
+""",
+    "image-compressor": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to compress an image and reduce its file size</h2>
+  <p>Large image files can take longer to upload or share. Image compression reduces file size; the best result balances a smaller file with enough visual detail for its intended use.</p>
+  <h3>How to compress an image</h3>
+  <ol><li>Select the image you want to compress.</li><li>Use the available quality or compression controls.</li><li>Preview the result and compare it with the original.</li><li>Download the compressed image and check its file size and clarity.</li></ol>
+  <h3>Choose a sensible result</h3>
+  <ul><li>Keep a copy of the original image.</li><li>For text, documents and diagrams, check small details after compression.</li><li>Avoid repeatedly compressing an already compressed image.</li><li>Follow the target format and file-size rules of the website where you plan to upload it.</li></ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Does compression always reduce quality?</summary><p>It depends on the format and compression method. Some methods reduce image detail; inspect the result before using it.</p></details>
+  <details><summary>What file size should I target?</summary><p>Use the limit stated by the destination website. There is no single ideal size for every image or application.</p></details>
+  <details><summary>Is a compressed image suitable for printing?</summary><p>Not always. Keep the original high-resolution file for printing or other uses that need fine detail.</p></details>
+  <p><strong>Related tools:</strong> <a href="/photo-size-reducer/">Photo Size Reducer</a> · <a href="/image-to-pdf/">Image to PDF</a> · <a href="/jpg-png-converter/">JPG/PNG Converter</a></p>
+</section>
+""",
+    "age-calculator": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to calculate your exact age in years, months and days</h2>
+  <p>An age calculator works out the time between a date of birth and a selected date. It is useful for checking an age in years, months and days without manually counting calendar days.</p>
+  <h3>How to use an age calculator</h3>
+  <ol><li>Enter the date of birth carefully.</li><li>Choose the date you want to calculate age on, if the tool provides that option.</li><li>Run the calculation and review the years, months and days shown.</li><li>Check the dates again if the result is being used for an official form.</li></ol>
+  <h3>Important date checks</h3>
+  <ul><li>Make sure the day, month and year are entered in the correct order.</li><li>Leap years and different month lengths affect calendar-age calculations.</li><li>Official eligibility rules may define age on a specific cut-off date.</li><li>Use the authority's instructions for admissions, exams, jobs or applications.</li></ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Why can age in days differ between calculators?</summary><p>Some calculators count the starting day differently or calculate to a different end date. Compare the dates and counting convention.</p></details>
+  <details><summary>Which date should I use for an application?</summary><p>Use the cut-off date specified in that application's official notice, not automatically today's date.</p></details>
+  <details><summary>Does a leap year change the result?</summary><p>Yes. Leap years add a calendar day, which can affect a total number of days.</p></details>
+  <p><strong>Related tool:</strong> <a href="/percentage-calculator/">Percentage Calculator</a></p>
+</section>
+""",
+    "percentage-calculator": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to calculate percentages, increases and decreases</h2>
+  <p>Percentages express a value as parts per hundred. A percentage calculator can help with marks, discounts, comparisons and everyday number calculations.</p>
+  <h3>Common percentage calculations</h3>
+  <ul><li><strong>Find X% of a number:</strong> multiply the number by X and divide by 100.</li><li><strong>Find what percent A is of B:</strong> divide A by B and multiply by 100, when B is not zero.</li><li><strong>Percentage increase:</strong> divide the increase by the original value and multiply by 100.</li><li><strong>Percentage decrease:</strong> divide the decrease by the original value and multiply by 100.</li></ul>
+  <h3>How to avoid mistakes</h3>
+  <ol><li>Identify the original value and the value being compared.</li><li>Check whether the question asks for a percentage, percentage change or final value.</li><li>Enter numbers without swapping the original and new values.</li><li>Round only at the end if an exact result is needed.</li></ol>
+  <h3>Frequently asked questions</h3>
+  <details><summary>How do I calculate a percentage of marks?</summary><p>Divide marks obtained by total marks and multiply by 100.</p></details>
+  <details><summary>Is a 20% increase followed by a 20% decrease equal to the original?</summary><p>No. The second percentage is applied to the increased value, so the two changes do not cancel out.</p></details>
+  <details><summary>Can the original value be zero?</summary><p>Percentage change from a zero starting value is undefined using the usual formula because it requires division by the original value.</p></details>
+  <p><strong>Related tool:</strong> <a href="/age-calculator/">Age Calculator</a></p>
+</section>
+""",
+    "word-counter": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to count words and characters in text</h2>
+  <p>A word counter helps check text length for assignments, articles, forms, captions and other writing with a word or character limit.</p>
+  <h3>How to check your text length</h3>
+  <ol><li>Paste or type your text into the counter.</li><li>Review the displayed word and character totals.</li><li>Edit the text to meet the limit, then check the count again.</li><li>Copy the final text only after proofreading it.</li></ol>
+  <h3>Word count versus character count</h3>
+  <ul><li>Word count estimates how many separate words are in the text.</li><li>Character count measures letters, numbers, spaces and punctuation according to the counter's counting rules.</li><li>Some platforms count spaces; others specify characters without spaces.</li><li>Hyphenated words, emojis and special characters can be counted differently by different systems.</li></ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Why does another website show a different count?</summary><p>Tools may use different rules for hyphens, symbols, line breaks and languages. Follow the counting method required by your destination.</p></details>
+  <details><summary>Do spaces count as characters?</summary><p>It depends on whether the displayed metric includes spaces. Check the label and the destination platform's rules.</p></details>
+  <details><summary>Can a word counter improve writing?</summary><p>It helps manage length, but clarity, accuracy and proofreading still matter.</p></details>
+  <p><strong>Related tool:</strong> <a href="/percentage-calculator/">Percentage Calculator</a></p>
+</section>
+""",
+    "qr-code-generator": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">How to create and test a QR code</h2>
+  <p>A QR code stores information that a compatible camera or scanner can read. It can be used to share a website address or other supported text without typing it manually.</p>
+  <h3>Steps to create a QR code</h3>
+  <ol><li>Choose the information type supported by the generator.</li><li>Enter the web address or text carefully.</li><li>Generate the QR code and download the image.</li><li>Test the saved image with a second device or scanner before printing or sharing it.</li></ol>
+  <h3>Make QR codes easier to scan</h3>
+  <ul><li>Keep a clear margin around the code and avoid stretching it.</li><li>Use strong contrast between the code and its background.</li><li>Test the final downloaded image at the size where it will be displayed.</li><li>For payment QR codes, verify the recipient details in the payment app before approving any transaction.</li></ul>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Why might a QR code fail to scan?</summary><p>It may be too small, blurry, low contrast, cropped or damaged. Test the original downloaded image and preserve its clear border.</p></details>
+  <details><summary>Does a QR code guarantee a website or payment is safe?</summary><p>No. A QR code can point to an unsafe destination or an incorrect recipient. Check the destination and payment details before proceeding.</p></details>
+  <details><summary>Should I test before printing?</summary><p>Yes. Scan a printed proof at the intended size and from a normal viewing distance.</p></details>
+  <p><strong>Related tools:</strong> <a href="/jpg-png-converter/">JPG/PNG Converter</a> · <a href="/image-to-pdf/">Image to PDF</a></p>
+</section>
+""",
+    "jpg-png-converter": """
+<section id="kaamki-helpful-guide" class="kaamki-guide" aria-labelledby="kaamki-guide-title">
+  <h2 id="kaamki-guide-title">JPG to PNG and PNG to JPG: when to use each format</h2>
+  <p>JPG and PNG are common image formats, but they suit different tasks. Converting between them changes the file format; it does not automatically improve image quality.</p>
+  <h3>Choosing a format</h3>
+  <ul><li><strong>JPG:</strong> often useful for photographs where smaller file sizes matter.</li><li><strong>PNG:</strong> often useful for graphics, screenshots, sharp text and images that need transparency.</li><li>JPG does not support transparent backgrounds; transparent areas may be filled when converting to JPG.</li><li>Repeated JPG saving can reduce image quality, so keep the original when quality matters.</li></ul>
+  <h3>How to convert an image</h3>
+  <ol><li>Select the image file.</li><li>Choose the output format supported by the converter.</li><li>Convert and download the result.</li><li>Open the saved file to check appearance, dimensions and file extension.</li></ol>
+  <h3>Frequently asked questions</h3>
+  <details><summary>Will converting JPG to PNG restore lost quality?</summary><p>No. PNG can preserve the pixels it receives, but it cannot recover detail already lost in a JPG image.</p></details>
+  <details><summary>Will transparency remain when converting PNG to JPG?</summary><p>No. JPG does not support transparency, so transparent areas need a solid background.</p></details>
+  <details><summary>Which format is smaller?</summary><p>It depends on the image content and settings. Photographs are often smaller as JPG, while simple graphics may work well as PNG.</p></details>
+  <p><strong>Related tools:</strong> <a href="/image-compressor/">Image Compressor</a> · <a href="/image-to-pdf/">Image to PDF</a> · <a href="/photo-size-reducer/">Photo Size Reducer</a></p>
+</section>
+"""
+
 }
 
 def inject_guide(html, slug):
