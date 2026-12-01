@@ -335,6 +335,22 @@ def inject_privacy_reminder(html, slug):
         raise SystemExit(f"Privacy build failed: missing body closing tag for {slug}")
     return re.sub(r'</body\s*>', lambda _: block + '</body>', html, count=1, flags=re.I)
 
+def inject_breadcrumb(html, slug):
+    if not slug:
+        return html
+    html = re.sub(r'<!-- KAAMKI-BREADCRUMB-START -->.*?<!-- KAAMKI-BREADCRUMB-END -->\\s*', '', html, flags=re.I | re.S)
+    title = PAGES[slug]["title"].split(" | ")[0].split(" – ")[0]
+    nav = (
+        '<!-- KAAMKI-BREADCRUMB-START -->'
+        '<nav aria-label="Breadcrumb" style="max-width:1100px;margin:12px auto;padding:0 16px;font:14px/1.5 system-ui;color:#64748b">'
+        '<a href="/" style="color:#155eef">Home</a> <span aria-hidden="true">›</span> '
+        '<a href="/guides/" style="color:#155eef">Guides</a> <span aria-hidden="true">›</span> '
+        '<span aria-current="page">' + title + '</span></nav>'
+        '<!-- KAAMKI-BREADCRUMB-END -->'
+    )
+    return re.sub(r'(<body\\b[^>]*>)', lambda m: m.group(1) + nav, html, count=1, flags=re.I)
+
+
 for slug, meta in PAGES.items():
     page = Path("dist") / slug / "index.html" if slug else Path("dist/index.html")
     if not page.is_file():
@@ -347,6 +363,7 @@ for slug, meta in PAGES.items():
     html = set_meta(html, meta["title"], meta["description"], url, is_home=(slug == ""))
     html = inject_guide(html, slug)
     html = inject_privacy_reminder(html, slug)
+    html = inject_breadcrumb(html, slug)
     page.write_text(html, encoding="utf-8")
 
 # Add accurate WebApplication structured data for each actual tool page.
@@ -366,7 +383,17 @@ for slug, meta in PAGES.items():
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
     }
     script = '<script type="application/ld+json">' + json.dumps(schema, ensure_ascii=False) + '</script>'
-    html = re.sub(r"</head>", script + "\n</head>", html, count=1, flags=re.I)
+    breadcrumb_schema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Guides", "item": BASE + "/guides/"},
+            {"@type": "ListItem", "position": 3, "name": meta["title"].split(" – ")[0].split(" | ")[0], "item": BASE + f"/{slug}/"},
+        ],
+    }
+    breadcrumb_script = '<script type="application/ld+json">' + json.dumps(breadcrumb_schema, ensure_ascii=False) + '</script>'
+    html = re.sub(r"</head>", script + "\\n" + breadcrumb_script + "\\n</head>", html, count=1, flags=re.I)
     page.write_text(html, encoding="utf-8")
 
 # Build a crawlable guide hub that connects visitors and search engines to every tool guide.
