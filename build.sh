@@ -116,7 +116,7 @@ def set_meta(html, title, description, url, is_home=False):
     html = re.sub(r"</head>", extra + "\n</head>", html, count=1, flags=re.I)
     if is_home:
         html = html.replace("</head>", '<meta name="google-site-verification" content="tLpcd2wXC4hb8-PJw13jJc75lIA3mnq_8xGRHKPcE8U" />\n</head>', 1)
-        html = html.replace('<footer>KaamKi © Everyday utility tools · Simple, helpful and free. Where supported, files are processed right in your browser.</footer>', '<footer><strong>KaamKi</strong> · Free everyday online tools<br>Simple, helpful and made for everyday tasks. Where supported, files are processed right in your browser.<br><nav aria-label="Legal"><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a></nav><span>© 2026 KaamKi. All rights reserved.</span></footer>')
+        html = html.replace('<footer>KaamKi © Everyday utility tools · Simple, helpful and free. Where supported, files are processed right in your browser.</footer>', '<footer><strong>KaamKi</strong> · Free everyday online tools<br>Simple, helpful and made for everyday tasks. Where supported, files are processed right in your browser.<br><nav aria-label="Tool guides"><a href="/guides/">Browse all tool guides</a></nav><nav aria-label="Legal"><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a></nav><span>© 2026 KaamKi. All rights reserved.</span></footer>')
     return html
 
 
@@ -369,7 +369,52 @@ for slug, meta in PAGES.items():
     html = re.sub(r"</head>", script + "\n</head>", html, count=1, flags=re.I)
     page.write_text(html, encoding="utf-8")
 
-print("SEO metadata generated for homepage and all 10 tools.")
+# Build a crawlable guide hub that connects visitors and search engines to every tool guide.
+guide_hub = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Online Tools Guides – Photo, PDF, QR & Calculators | KaamKi</title>
+<meta name="description" content="Practical guides for using free online tools: reduce photo size, crop passport photos, resize signatures, convert images to PDF, create QR codes and more.">
+<link rel="canonical" href="https://kaamki.pages.dev/guides/">
+<meta name="robots" content="index,follow">
+<style>
+body{margin:0;background:#f6f8fc;color:#172033;font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:32px 18px 56px}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15}
+.intro{font-size:1.08rem;color:#46536a}
+ul{list-style:none;padding:0;display:grid;gap:12px}
+li{background:#fff;border:1px solid #e1e7f0;border-radius:14px;padding:16px}
+a{color:#155eef;font-weight:650;text-decoration:none}
+a:hover{text-decoration:underline}
+small{display:block;color:#526078;margin-top:4px;font-size:.95rem}
+footer{margin-top:28px;color:#64748b;font-size:.92rem}
+</style>
+</head>
+<body><main>
+<p><a href="/">← KaamKi home</a></p>
+<h1>Practical guides for everyday online tasks</h1>
+<p class="intro">Simple explanations and step-by-step tips to help you choose the right format, prepare files and check your results before sharing or uploading them.</p>
+<ul>
+<li><a href="/photo-size-reducer/">Reduce a photo to a target KB size</a><small>Understand photo file size, quality and the checks to make before uploading.</small></li>
+<li><a href="/passport-photo-crop/">Prepare a 35×45 mm passport-size photo</a><small>Learn about cropping, image clarity and checking the receiving portal's requirements.</small></li>
+<li><a href="/signature-resizer/">Resize a signature image to custom dimensions</a><small>Prepare a signature image and verify dimensions and file-size rules.</small></li>
+<li><a href="/image-to-pdf/">Convert JPG and PNG images into one PDF</a><small>Review image order, orientation, scan quality and PDF checks.</small></li>
+<li><a href="/image-compressor/">Compress an image and reduce its file size</a><small>Balance a smaller image with enough detail for its intended use.</small></li>
+<li><a href="/age-calculator/">Calculate exact age in years, months and days</a><small>Understand date inputs, leap years and application cut-off dates.</small></li>
+<li><a href="/percentage-calculator/">Calculate percentages and percentage changes</a><small>Learn common percentage formulas and avoid mixing up original and new values.</small></li>
+<li><a href="/word-counter/">Count words and characters in text</a><small>Understand word counts, character counts and differences between platforms.</small></li>
+<li><a href="/qr-code-generator/">Create and test a QR code</a><small>Make QR codes easier to scan and verify the destination before sharing.</small></li>
+<li><a href="/jpg-png-converter/">Choose between JPG and PNG formats</a><small>Learn about image quality, transparency and common format use cases.</small></li>
+</ul>
+<footer><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a></footer>
+</main></body></html>"""
+hub_path = Path("dist/guides/index.html")
+hub_path.parent.mkdir(parents=True, exist_ok=True)
+hub_path.write_text(guide_hub, encoding="utf-8")
+
+print("SEO metadata and guide hub generated for homepage and all 10 tools.")
 PY
 mkdir -p dist/privacy-policy dist/terms
 cp privacy-policy/index.html dist/privacy-policy/index.html
