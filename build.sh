@@ -271,3 +271,5 @@ cp favicon.svg dist/favicon.svg
 for file in robots.txt sitemap.xml; do if [[ -f "$file" ]]; then cp "$file" "dist/$file"; fi; done
 if [[ -f "_headers" ]]; then cp "_headers" "dist/_headers"; fi
 echo "KaamKi V10 verified: homepage, all 10 tool pages, branding, favicon and policy pages are ready in dist."
+
+# Cloudflare Web Analytics: trigger a fresh Pages deployment after enabling project analytics.
