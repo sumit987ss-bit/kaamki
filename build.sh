@@ -338,7 +338,7 @@ def inject_privacy_reminder(html, slug):
 def inject_breadcrumb(html, slug):
     if not slug:
         return html
-    html = re.sub(r'<!-- KAAMKI-BREADCRUMB-START -->.*?<!-- KAAMKI-BREADCRUMB-END -->\\s*', '', html, flags=re.I | re.S)
+    html = re.sub(r'<!-- KAAMKI-BREADCRUMB-START -->.*?<!-- KAAMKI-BREADCRUMB-END -->\s*', '', html, flags=re.I | re.S)
     title = PAGES[slug]["title"].split(" | ")[0].split(" – ")[0]
     nav = (
         '<!-- KAAMKI-BREADCRUMB-START -->'
@@ -348,7 +348,7 @@ def inject_breadcrumb(html, slug):
         '<span aria-current="page">' + title + '</span></nav>'
         '<!-- KAAMKI-BREADCRUMB-END -->'
     )
-    return re.sub(r'(<body\\b[^>]*>)', lambda m: m.group(1) + nav, html, count=1, flags=re.I)
+    return re.sub(r'(<body\b[^>]*>)', lambda m: m.group(1) + nav, html, count=1, flags=re.I)
 
 
 for slug, meta in PAGES.items():
@@ -393,7 +393,7 @@ for slug, meta in PAGES.items():
         ],
     }
     breadcrumb_script = '<script type="application/ld+json">' + json.dumps(breadcrumb_schema, ensure_ascii=False) + '</script>'
-    html = re.sub(r"</head>", script + "\\n" + breadcrumb_script + "\\n</head>", html, count=1, flags=re.I)
+    html = re.sub(r"</head>", script + "\n" + breadcrumb_script + "\n</head>", html, count=1, flags=re.I)
     page.write_text(html, encoding="utf-8")
 
 # Build a crawlable guide hub that connects visitors and search engines to every tool guide.
