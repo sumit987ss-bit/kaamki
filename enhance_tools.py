@@ -93,19 +93,21 @@ dist=Path("dist")
 for slug,tool in TOOLS.items():
     p=dist/slug/"index.html";p.parent.mkdir(parents=True,exist_ok=True);p.write_text(page_html(slug,tool),encoding="utf-8")
 
-# Add searchable tool cards to the existing homepage, without replacing existing content.
+# Render the three new tools as proper responsive cards before the empty-search message.
 home=dist/"index.html";html=home.read_text(encoding="utf-8")
-cards='''<section id="new-tools" style="max-width:1100px;margin:28px auto;padding:0 18px"><h2>More free tools</h2><p>Useful calculators and developer utilities</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">'''
+html=re.sub(r'<section id="new-tools".*?</section>','',html,flags=re.I|re.S)
+cards='''<section id="new-tools" class="v11-tools"><div class="v11-heading"><span>NEW ON KAAMKI</span><h2>More tools to get things done</h2><p>Three practical tools, designed for quick everyday work.</p></div><div class="v11-grid">'''
+icons={"time-duration-calculator":"⏱️","aspect-ratio-calculator":"▧","json-formatter":"{ }"}
 for slug,t in TOOLS.items():
-    cards+=f'<a href="/{slug}/" style="display:block;padding:18px;background:#fff;border:1px solid #dce4f0;border-radius:14px;color:inherit;text-decoration:none"><strong>{t["name"]}</strong><span style="display:block;color:#60708a;font-size:.94rem;margin-top:5px">{t["description"].split(".")[0]}.</span></a>'
+    cards+=f'<a class="v11-card" href="/{slug}/"><span class="v11-icon">{icons[slug]}</span><span class="v11-card-title">{t["name"]}</span><span class="v11-card-desc">{t["description"].split(".")[0]}.</span><span class="v11-card-cta">Open tool <b>→</b></span></a>'
 cards+='</div></section>'
-if 'id="new-tools"' not in html:
-    html=re.sub(r'(<footer\b)',cards+r'\1',html,count=1,flags=re.I)
-    if 'id="new-tools"' not in html:
-        html=html.replace('</body>',cards+'</body>')
-html=re.sub(r'\b10\s+tools\s+available\b','13 tools available',html,flags=re.I)
+style='''<style id="kaamki-v11-card-style">.v11-tools{max-width:1100px;margin:32px auto;padding:28px 18px}.v11-heading{text-align:left;margin-bottom:18px}.v11-heading>span{font-size:11px;font-weight:800;letter-spacing:.12em;color:#285bd4}.v11-heading h2{font-size:25px;margin:5px 0;color:#172b52}.v11-heading p{margin:0;color:#65748d}.v11-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.v11-card{display:flex;flex-direction:column;gap:10px;min-height:220px;padding:21px;background:linear-gradient(145deg,#fff,#f6f9ff);border:1px solid #dce5f5;border-radius:18px;color:#172b52;text-decoration:none;box-shadow:0 7px 22px #183b710d;transition:transform .18s,box-shadow .18s}.v11-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #183b711a}.v11-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#eaf1ff;color:#245bdb;font-size:24px;font-weight:800}.v11-card-title{font-size:17px;font-weight:800}.v11-card-desc{font-size:13px;line-height:1.55;color:#64738d}.v11-card-cta{margin-top:auto;color:#245bdb;font-size:13px;font-weight:800;display:flex;justify-content:space-between}@media(max-width:560px){.v11-tools{padding:22px 13px}.v11-card{min-height:190px}}</style>'''
+if 'id="kaamki-v11-card-style"' not in html: html=html.replace('</head>',style+'</head>')
+html=re.sub(r'\\b10\\s+tools\\s+(?:available|found)\\b','13 tools available',html,flags=re.I)
+empty=re.search(r'<[^>]+>\\s*No tools found\\. Try a different search\\.\\s*</[^>]+>',html,flags=re.I)
+if empty: html=html[:empty.start()]+cards+html[empty.start():]
+else: html=html.replace('</footer>',cards+'</footer>')
 home.write_text(html,encoding="utf-8")
-
 # Extend the guide hub with crawlable links and useful summaries.
 guides=dist/"guides"/"index.html"
 if guides.exists():
