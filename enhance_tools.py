@@ -93,24 +93,83 @@ dist=Path("dist")
 for slug,tool in TOOLS.items():
     p=dist/slug/"index.html";p.parent.mkdir(parents=True,exist_ok=True);p.write_text(page_html(slug,tool),encoding="utf-8")
 
-# Render the three new tools as proper responsive cards before the empty-search message.
+# Integrate all three new tools into the homepage's primary tool collection.
+# The generated cards clone the existing card's outer classes so the design remains consistent.
 home=dist/"index.html";html=home.read_text(encoding="utf-8")
 html=re.sub(r'<section id="new-tools".*?</section>','',html,flags=re.I|re.S)
-cards='''<section id="new-tools" class="v11-tools"><div class="v11-heading"><span>NEW ON KAAMKI</span><h2>More tools to get things done</h2><p>Three practical tools, designed for quick everyday work.</p></div><div class="v11-grid">'''
-icons={"time-duration-calculator":"⏱️","aspect-ratio-calculator":"▧","json-formatter":"{ }"}
-for slug,t in TOOLS.items():
-    cards+=f'<a class="v11-card" href="/{slug}/"><span class="v11-icon">{icons[slug]}</span><span class="v11-card-title">{t["name"]}</span><span class="v11-card-desc">{t["description"].split(".")[0]}.</span><span class="v11-card-cta">Open tool <b>→</b></span></a>'
-cards+='</div></section>'
-style='''<style id="kaamki-v11-card-style">.v11-tools{max-width:1100px;margin:32px auto;padding:28px 18px}.v11-heading{text-align:left;margin-bottom:18px}.v11-heading>span{font-size:11px;font-weight:800;letter-spacing:.12em;color:#285bd4}.v11-heading h2{font-size:25px;margin:5px 0;color:#172b52}.v11-heading p{margin:0;color:#65748d}.v11-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.v11-card{display:flex;flex-direction:column;gap:10px;min-height:220px;padding:21px;background:linear-gradient(145deg,#fff,#f6f9ff);border:1px solid #dce5f5;border-radius:18px;color:#172b52;text-decoration:none;box-shadow:0 7px 22px #183b710d;transition:transform .18s,box-shadow .18s}.v11-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #183b711a}.v11-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#eaf1ff;color:#245bdb;font-size:24px;font-weight:800}.v11-card-title{font-size:17px;font-weight:800}.v11-card-desc{font-size:13px;line-height:1.55;color:#64738d}.v11-card-cta{margin-top:auto;color:#245bdb;font-size:13px;font-weight:800;display:flex;justify-content:space-between}@media(max-width:560px){.v11-tools{padding:22px 13px}.v11-card{min-height:190px}}</style>'''
-if 'id="kaamki-v11-card-style"' not in html: html=html.replace('</head>',style+'</head>')
-html=re.sub(r'\\b10\\s+tools\\s+(?:available|found)\\b','13 tools available',html,flags=re.I)
-empty_pos=html.find('No tools found. Try a different search.')
-if empty_pos>=0:
-    empty_start=html.rfind('<',0,empty_pos)
-    html=html[:empty_start]+cards+html[empty_start:]
-else:
-    html=html.replace('</footer>',cards+'</footer>')
+integration = r"""
+<script id="kaamki-v11-home-integration">
+(function(){
+  const newTools = [
+    {slug:'time-duration-calculator',name:'Time Duration Calculator',icon:'⏱️',desc:'Calculate hours between times, overnight shifts and weekly work totals.',category:'calculators',terms:'time duration hours minutes shift work'},
+    {slug:'aspect-ratio-calculator',name:'Aspect Ratio Calculator',icon:'▧',desc:'Calculate image ratios and resize dimensions without distortion.',category:'image-pdf',terms:'aspect ratio image dimensions resize'},
+    {slug:'json-formatter',name:'JSON Formatter',icon:'{ }',desc:'Format, validate and minify JSON in your browser.',category:'everyday',terms:'json formatter validate beautify minify'}
+  ];
+  const known = {
+    'age-calculator':'calculators','percentage-calculator':'calculators','time-duration-calculator':'calculators',
+    'image-to-pdf':'image-pdf','image-compressor':'image-pdf','photo-size-reducer':'india-forms',
+    'signature-resizer':'india-forms','passport-photo-crop':'india-forms','jpg-png-converter':'image-pdf',
+    'aspect-ratio-calculator':'image-pdf','word-counter':'everyday','qr-code-generator':'everyday','json-formatter':'everyday'
+  };
+  const anchors = Array.from(document.querySelectorAll('a[href]')).filter(a =>
+    Object.keys(known).some(slug => a.getAttribute('href').replace(/\/+$/,'').endsWith('/'+slug))
+  );
+  const first = anchors.find(a => a.getAttribute('href').includes('/age-calculator/')) || anchors[0];
+  if (!first) return;
+  const grid = first.parentElement;
+  newTools.forEach(t => {
+    if (document.querySelector('a[href="/'+t.slug+'/"]')) return;
+    const card = first.cloneNode(false);
+    card.href = '/'+t.slug+'/';
+    card.classList.add('kaamki-v11-integrated-card');
+    card.dataset.kaamkiTool = t.slug;
+    card.dataset.category = t.category;
+    card.setAttribute('aria-label',t.name);
+    card.innerHTML = '<span class="kaamki-v11-tool-icon">'+t.icon+'</span><strong>'+t.name+'</strong><span>'+t.desc+'</span>';
+    grid.appendChild(card);
+  });
+  const all = Array.from(document.querySelectorAll('a[href]')).filter(a =>
+    Object.keys(known).some(slug => a.getAttribute('href').replace(/\/+$/,'').endsWith('/'+slug))
+  );
+  all.forEach(a => {
+    const slug = Object.keys(known).find(s => a.getAttribute('href').replace(/\/+$/,'').endsWith('/'+s));
+    a.dataset.kaamkiTool = slug;
+    a.dataset.category = known[slug];
+    a.dataset.searchText = (a.textContent+' '+slug).toLowerCase();
+  });
+  const style = document.createElement('style');
+  style.textContent = '.kaamki-v11-integrated-card{display:flex!important;flex-direction:column;gap:9px;min-height:190px;padding:18px;border:1px solid #dce5f5;border-radius:16px;background:#fff;color:#172b52;text-decoration:none;box-shadow:0 6px 20px #183b710d}.kaamki-v11-integrated-card strong{font-size:16px}.kaamki-v11-integrated-card>span:last-child{font-size:13px;line-height:1.5;color:#64738d}.kaamki-v11-tool-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#eaf1ff;color:#245bdb;font-size:21px;font-weight:800}';
+  document.head.appendChild(style);
+  const search = document.querySelector('input[placeholder*="Search tools"],input[aria-label*="Search tools"],input[type="search"]');
+  const empty = Array.from(document.querySelectorAll('body *')).find(el => el.children.length===0 && /No tools found\. Try a different search\./i.test(el.textContent||''));
+  let category = 'all';
+  function apply(){
+    const q=(search && search.value || '').trim().toLowerCase();
+    let visible=0;
+    all.forEach(a=>{
+      const show=(category==='all'||a.dataset.category===category) && (!q||a.dataset.searchText.includes(q));
+      a.hidden=!show;
+      if(show) visible++;
+    });
+    if(empty) empty.hidden=visible>0;
+  }
+  if(search) search.addEventListener('input',apply);
+  document.querySelectorAll('button').forEach(b=>{
+    const label=(b.textContent||'').trim().toLowerCase();
+    const map={'all tools':'all','calculators':'calculators','image & pdf':'image-pdf','everyday tools':'everyday','india forms':'india-forms'};
+    if(map[label]) b.addEventListener('click',()=>{category=map[label];apply()});
+  });
+  const count = Array.from(document.querySelectorAll('body *')).find(el=>el.children.length===0 && /\b10\s+tools\s+available\b/i.test(el.textContent||''));
+  if(count) count.textContent=count.textContent.replace(/\b10\s+tools\s+available\b/i,'13 tools available');
+  apply();
+})();
+</script>
+"""
+if (!html.includes('id="kaamki-v11-home-integration"')) {
+  html = html.replace('</body>', integration + '\n</body>');
+}
 home.write_text(html,encoding="utf-8")
+
 # Extend the guide hub with crawlable links and useful summaries.
 guides=dist/"guides"/"index.html"
 if guides.exists():
