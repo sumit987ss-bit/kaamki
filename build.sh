@@ -396,6 +396,21 @@ for slug, meta in PAGES.items():
     html = re.sub(r"</head>", script + "\n" + breadcrumb_script + "\n</head>", html, count=1, flags=re.I)
     page.write_text(html, encoding="utf-8")
 
+# Add site-level WebSite metadata to the homepage.
+home = Path("dist/index.html")
+home_html = home.read_text(encoding="utf-8")
+website_schema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "KaamKi",
+    "url": BASE + "/",
+    "description": PAGES[""]["description"],
+}
+website_script = '<script type="application/ld+json">' + json.dumps(website_schema, ensure_ascii=False) + '</script>'
+if '"@type": "WebSite"' not in home_html and '"@type":"WebSite"' not in home_html:
+    home_html = re.sub(r"</head>", website_script + "\\n</head>", home_html, count=1, flags=re.I)
+home.write_text(home_html, encoding="utf-8")
+
 # Build a crawlable guide hub that connects visitors and search engines to every tool guide.
 guide_hub = """<!doctype html>
 <html lang="en">
@@ -440,6 +455,29 @@ footer{margin-top:28px;color:#64748b;font-size:.92rem}
 hub_path = Path("dist/guides/index.html")
 hub_path.parent.mkdir(parents=True, exist_ok=True)
 hub_path.write_text(guide_hub, encoding="utf-8")
+
+# Add social preview metadata and a truthful CollectionPage description to the guides hub.
+hub_html = hub_path.read_text(encoding="utf-8")
+hub_extra = (
+    '<meta property="og:type" content="website">\\n'
+    '<meta property="og:title" content="Practical Online Tool Guides | KaamKi">\\n'
+    '<meta property="og:description" content="Step-by-step guides for photo sizes, signatures, image PDFs, QR codes, calculators and more.">\\n'
+    '<meta property="og:url" content="' + BASE + '/guides/">\\n'
+    '<meta name="twitter:card" content="summary">\\n'
+    '<meta name="twitter:title" content="Practical Online Tool Guides | KaamKi">\\n'
+    '<meta name="twitter:description" content="Step-by-step guides for everyday online tasks.">'
+)
+hub_schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Practical guides for everyday online tasks",
+    "url": BASE + "/guides/",
+    "description": "Step-by-step guides for using KaamKi's free online tools.",
+    "isPartOf": {"@type": "WebSite", "name": "KaamKi", "url": BASE + "/"},
+}
+hub_schema_script = '<script type="application/ld+json">' + json.dumps(hub_schema, ensure_ascii=False) + '</script>'
+hub_html = re.sub(r"</head>", hub_extra + "\\n" + hub_schema_script + "\\n</head>", hub_html, count=1, flags=re.I)
+hub_path.write_text(hub_html, encoding="utf-8")
 
 print("SEO metadata and guide hub generated for homepage and all 10 tools.")
 PY
