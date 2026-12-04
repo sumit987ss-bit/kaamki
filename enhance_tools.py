@@ -1,0 +1,105 @@
+from pathlib import Path
+import json, re
+
+BASE = "https://kaamki.pages.dev"
+TOOLS = {
+"time-duration-calculator": {
+"title":"Time Duration Calculator – Hours Between Two Times | KaamKi",
+"description":"Calculate time between two times, handle overnight shifts, subtract breaks and total multiple work sessions with KaamKi's free time duration calculator.",
+"name":"Time Duration Calculator",
+"html": r"""
+<h1>Time Duration Calculator</h1><p class="lead">Calculate elapsed time, overnight shifts, breaks and multiple work sessions. Results update instantly.</p>
+<section class="panel"><h2>Single time duration</h2><div class="grid"><label>Start time<input id="start" type="time" value="09:00"></label><label>End time<input id="end" type="time" value="17:00"></label><label>Break (minutes)<input id="break" type="number" min="0" step="1" value="30"></label></div><p class="hint">If the end time is earlier than the start time, the calculator treats it as the next day.</p><div class="result" aria-live="polite"><span>Net duration</span><strong id="single">7h 30m</strong><small id="decimal">7.50 decimal hours</small></div></section>
+<section class="panel"><h2>Multiple work sessions</h2><p>Add sessions to calculate a combined daily total.</p><div id="sessions"><div class="session grid"><label>Start<input type="time" value="09:00" class="ss"></label><label>End<input type="time" value="13:00" class="ee"></label><label>Break (min)<input type="number" min="0" value="0" class="bb"></label><button type="button" class="remove">Remove</button></div><div class="session grid"><label>Start<input type="time" value="14:00" class="ss"></label><label>End<input type="time" value="18:00" class="ee"></label><label>Break (min)<input type="number" min="0" value="0" class="bb"></label><button type="button" class="remove">Remove</button></div></div><div class="actions"><button id="add" type="button" class="secondary">+ Add session</button><button id="copy" type="button">Copy total</button></div><div class="result"><span>Combined total</span><strong id="total">8h 00m</strong><small id="totaldec">8.00 decimal hours</small></div></section>
+<section class="panel"><h2>Weekly hours planner</h2><p>Enter daily hours and minutes to total a week.</p><div class="week" id="week"></div><div class="result"><span>Weekly total</span><strong id="weekly">0h 00m</strong><small id="weeklydec">0.00 decimal hours</small></div></section>
+<section class="panel"><h2>How it works</h2><p>The calculator uses elapsed clock time. When an end time is earlier than its start time, it assumes the session crosses midnight. Break minutes are deducted from the elapsed duration. All calculations happen in your browser.</p><h3>Frequently asked questions</h3><details><summary>How do I calculate an overnight shift?</summary><p>Enter the start and end times normally. If the end time is earlier, the tool counts it as the following day.</p></details><details><summary>Can I add split shifts?</summary><p>Yes. Add each work period as a separate session; the combined total sums them.</p></details><details><summary>What are decimal hours?</summary><p>Decimal hours express minutes as a fraction of an hour. For example, 30 minutes is 0.50 hours.</p></details></section>
+"""
+},
+"aspect-ratio-calculator": {
+"title":"Aspect Ratio Calculator – Resize Images & Video | KaamKi",
+"description":"Calculate aspect ratios, find proportional image dimensions and resize width or height without distortion using KaamKi's free aspect ratio calculator.",
+"name":"Aspect Ratio Calculator",
+"html": r"""
+<h1>Aspect Ratio Calculator</h1><p class="lead">Find an image or video aspect ratio and calculate proportional dimensions without stretching.</p>
+<section class="panel"><h2>Calculate aspect ratio</h2><div class="grid"><label>Width<input id="w" type="number" min="0.000001" step="any" value="1920"></label><label>Height<input id="h" type="number" min="0.000001" step="any" value="1080"></label></div><div class="result"><span>Simplified aspect ratio</span><strong id="ratio">16:9</strong><small id="ratioDecimal">1.7778 : 1</small></div></section>
+<section class="panel"><h2>Find a proportional dimension</h2><div class="grid"><label>New width<input id="nw" type="number" min="0" step="any" value="1280"></label><label>New height<input id="nh" type="number" min="0" step="any" placeholder="Calculated automatically"></label></div><p class="hint">Change either new dimension to calculate the other using the source ratio.</p><button id="copy" type="button">Copy dimensions</button><p id="copymsg" class="hint" aria-live="polite"></p></section>
+<section class="panel"><h2>Common aspect ratios</h2><div class="presets"><button data-r="1:1">1:1 Square</button><button data-r="4:3">4:3 Standard</button><button data-r="3:2">3:2 Photo</button><button data-r="16:9">16:9 Widescreen</button><button data-r="9:16">9:16 Vertical</button><button data-r="21:9">21:9 Ultrawide</button></div><p class="hint">Selecting a preset sets the source ratio. Enter your own dimensions for a custom ratio.</p></section>
+<section class="panel"><h2>What is an aspect ratio?</h2><p>An aspect ratio compares width with height. A 16:9 image is sixteen units wide for every nine units high. Keeping the ratio locked while resizing prevents unwanted stretching, but cropping may still be needed to fit a different frame.</p><h3>Frequently asked questions</h3><details><summary>Does aspect ratio tell me image quality?</summary><p>No. It describes shape, not resolution, sharpness or file size.</p></details><details><summary>What happens if I change only the width?</summary><p>The height is calculated proportionally from the source ratio.</p></details><details><summary>Can two images have the same ratio but different sizes?</summary><p>Yes. For example, 1920×1080 and 1280×720 are both 16:9 but have different resolutions.</p></details></section>
+"""
+},
+"json-formatter": {
+"title":"JSON Formatter & Validator – Beautify, Minify JSON | KaamKi",
+"description":"Format, validate and minify JSON online. Get readable syntax errors, copy formatted output or download JSON. Private, browser-based JSON formatter by KaamKi.",
+"name":"JSON Formatter",
+"html": r"""
+<h1>JSON Formatter &amp; Validator</h1><p class="lead">Beautify, validate and minify JSON with helpful error details. Your text stays in this browser.</p>
+<section class="panel"><div class="toolbar"><label for="input">JSON input</label><div class="actions"><button id="sample" class="secondary" type="button">Load sample</button><button id="clear" class="secondary" type="button">Clear</button></div></div><textarea id="input" spellcheck="false" aria-label="JSON input" placeholder='Paste JSON here, e.g. {"name":"KaamKi","free":true}'></textarea><div class="actions"><button id="format">Format / Beautify</button><button id="minify" class="secondary">Minify</button><button id="validate" class="secondary">Validate</button></div><p id="status" class="status" role="status">Paste JSON or load the sample to begin.</p><label for="output">Result</label><textarea id="output" spellcheck="false" aria-label="Formatted JSON output" placeholder="Your result will appear here"></textarea><div class="actions"><button id="copy" class="secondary">Copy result</button><button id="download" class="secondary">Download .json</button></div></section>
+<section class="panel"><h2>JSON tools built in</h2><ul><li>Beautify compact JSON with consistent indentation.</li><li>Minify JSON by removing unnecessary whitespace.</li><li>Validate syntax using the browser's JSON parser.</li><li>Show a best-effort line and column for parsing errors.</li><li>Copy or download the processed JSON file.</li></ul><h3>Frequently asked questions</h3><details><summary>What does a JSON formatter do?</summary><p>It makes JSON easier to read by adding indentation and line breaks while preserving the data structure.</p></details><details><summary>Does minifying JSON change its data?</summary><p>It removes formatting whitespace outside strings. Always validate and review output before using it in an application.</p></details><details><summary>Is my JSON uploaded?</summary><p>This tool uses your browser's built-in JSON parser and does not send the input to a KaamKi server.</p></details></section>
+"""
+}
+}
+
+STYLE = """
+:root{color-scheme:light;--ink:#14213d;--muted:#60708a;--line:#dce4f0;--blue:#245bdb;--bg:#f5f8fd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#fff;border-bottom:1px solid var(--line)}.head{max-width:980px;margin:auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;font-size:1.25rem;color:var(--ink);text-decoration:none}.head a.back{color:var(--blue);font-weight:650;text-decoration:none}main{max-width:900px;margin:auto;padding:28px 18px 56px}h1{font-size:clamp(2rem,6vw,2.8rem);line-height:1.15;margin:8px 0}.lead{color:var(--muted);font-size:1.08rem;margin:10px 0 24px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 5px 18px #13264a08}.panel h2{font-size:1.25rem;margin:0 0 12px}.panel h3{font-size:1.05rem;margin:20px 0 6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.grid label,label{display:block;font-weight:650;font-size:.94rem}.grid input,textarea{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);font:inherit}.hint{color:var(--muted);font-size:.9rem}.result{margin-top:16px;padding:16px;border-radius:14px;background:#eef4ff;display:flex;flex-direction:column}.result span{color:#4c5f7c;font-size:.9rem}.result strong{font-size:2rem;line-height:1.25;color:#173e9e}.result small{color:#4c5f7c}.actions,.toolbar,.presets{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}button{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:11px 15px;font:650 .95rem system-ui;cursor:pointer}button.secondary,.presets button{background:#edf2fb;color:#203b70;border:1px solid #d7e1f1}button:hover{filter:brightness(.96)}.session{padding:12px 0;border-bottom:1px solid var(--line);align-items:end}.session button{background:#fff1f1;color:#a22;border:1px solid #f0d0d0}.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.week label{font-size:.88rem}.week input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;margin-top:5px}textarea{min-height:210px;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}.status{padding:10px 12px;background:#f2f5fa;border-radius:9px;color:#35445e}.status.ok{background:#eaf8ef;color:#176238}.status.error{background:#fff0f0;color:#a12626}details{border-top:1px solid var(--line);padding:12px 0}summary{font-weight:650;cursor:pointer}footer{text-align:center;color:var(--muted);font-size:.9rem;padding:24px}footer a{color:var(--blue)}@media(max-width:560px){main{padding:22px 13px 42px}.panel{padding:15px}.head{padding:13px}.result strong{font-size:1.7rem}}
+"""
+
+SCRIPT = {
+"time-duration-calculator": r"""
+const $=id=>document.getElementById(id), mins=t=>{if(!t)return null;let [h,m]=t.split(':').map(Number);return h*60+m}, duration=(a,b,br)=>{if(a===null||b===null)return 0;let d=b-a;if(d<0)d+=1440;return Math.max(0,d-Math.max(0,Number(br)||0))}, fmt=n=>{n=Math.round(n);return Math.floor(n/60)+'h '+String(n%60).padStart(2,'0')+'m'}, dec=n=>(n/60).toFixed(2)+' decimal hours';
+function single(){let n=duration(mins($('start').value),mins($('end').value),$('break').value);$('single').textContent=fmt(n);$('decimal').textContent=dec(n)}
+function sessions(){let total=0;document.querySelectorAll('.session').forEach(row=>{total+=duration(mins(row.querySelector('.ss').value),mins(row.querySelector('.ee').value),row.querySelector('.bb').value)});$('total').textContent=fmt(total);$('totaldec').textContent=dec(total)}
+['start','end','break'].forEach(id=>$(id).addEventListener('input',single));$('sessions').addEventListener('input',sessions);$('sessions').addEventListener('click',e=>{if(e.target.classList.contains('remove')){if(document.querySelectorAll('.session').length>1)e.target.closest('.session').remove();sessions()}});$('add').onclick=()=>{let d=document.createElement('div');d.className='session grid';d.innerHTML='<label>Start<input type="time" value="09:00" class="ss"></label><label>End<input type="time" value="17:00" class="ee"></label><label>Break (min)<input type="number" min="0" value="0" class="bb"></label><button type="button" class="remove">Remove</button>';$('sessions').append(d);sessions()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('total').textContent+' ('+$('totaldec').textContent+')');$('copy').textContent='Copied!'}catch(e){$('copy').textContent='Copy unavailable'}};
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];$('week').innerHTML=days.map(d=>'<label>'+d+'<div style="display:flex;gap:5px"><input aria-label="'+d+' hours" type="number" min="0" value="0" class="wh" placeholder="Hours"><input aria-label="'+d+' minutes" type="number" min="0" max="59" value="0" class="wm" placeholder="Min"></div></label>').join('');
+$('week').addEventListener('input',()=>{let n=0;document.querySelectorAll('.wh').forEach((x,i)=>{n+=Math.max(0,Number(x.value)||0)*60+Math.min(59,Math.max(0,Number(document.querySelectorAll('.wm')[i].value)||0))});$('weekly').textContent=fmt(n);$('weeklydec').textContent=dec(n)});single();sessions();
+""",
+"aspect-ratio-calculator": r"""
+const $=id=>document.getElementById(id);function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}function calc(){let w=Number($('w').value),h=Number($('h').value);if(!(w>0&&h>0)){$('ratio').textContent='Enter valid dimensions';$('ratioDecimal').textContent='';$('nh').value='';return}let scale=1e6,wi=Math.round(w*scale),he=Math.round(h*scale),g=gcd(wi,he);$('ratio').textContent=(wi/g)+':'+(he/g);$('ratioDecimal').textContent=(w/h).toFixed(4)+' : 1';if(document.activeElement!==$('nh'))$('nh').value=(Number($('nw').value)*h/w).toFixed(2)}function fromWidth(){let w=Number($('w').value),h=Number($('h').value),nw=Number($('nw').value);$('nh').value=w>0&&h>0&&nw>=0?(nw*h/w).toFixed(2):''}function fromHeight(){let w=Number($('w').value),h=Number($('h').value),nh=Number($('nh').value);$('nw').value=w>0&&h>0&&nh>=0?(nh*w/h).toFixed(2):''}['w','h'].forEach(id=>$(id).addEventListener('input',()=>{calc();fromWidth()}));$('nw').addEventListener('input',fromWidth);$('nh').addEventListener('input',fromHeight);document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{let [a,c]=b.dataset.r.split(':').map(Number);$('w').value=a;$('h').value=c;calc();fromWidth()});$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('nw').value+' × '+$('nh').value+' px');$('copymsg').textContent='Dimensions copied.'}catch(e){$('copymsg').textContent='Clipboard unavailable in this browser.'}};calc();fromWidth();
+""",
+"json-formatter": r"""
+const $=id=>document.getElementById(id);function parse(){let s=$('input').value;try{let v=JSON.parse(s);$('status').className='status ok';$('status').textContent='Valid JSON ✓';return {ok:true,v}}catch(e){let msg=e.message||'Invalid JSON';let m=msg.match(/position\s+(\d+)/i);if(m){let p=Number(m[1]),before=s.slice(0,p),line=before.split('\n').length,col=p-(before.lastIndexOf('\n')+1)+1;msg+=' (around line '+line+', column '+col+')'}$('status').className='status error';$('status').textContent=msg;return {ok:false}}}function run(mode){let r=parse();if(!r.ok)return;if(mode==='format')$('output').value=JSON.stringify(r.v,null,2);else if(mode==='minify')$('output').value=JSON.stringify(r.v);$('status').className='status ok';$('status').textContent='Valid JSON ✓ · '+(mode==='format'?'Formatted':'Minified')+' successfully.'} $('format').onclick=()=>run('format');$('minify').onclick=()=>run('minify');$('validate').onclick=()=>parse();$('sample').onclick=()=>{$('input').value=JSON.stringify({tool:'KaamKi',free:true,features:['format','validate','minify'],version:11},null,2);run('format')};$('clear').onclick=()=>{$('input').value='';$('output').value='';$('status').className='status';$('status').textContent='Cleared.'};$('copy').onclick=async()=>{if(!$('output').value)return;$('copy').textContent='Copying…';try{await navigator.clipboard.writeText($('output').value);$('copy').textContent='Copied!'}catch(e){$('copy').textContent='Copy unavailable'}};$('download').onclick=()=>{if(!$('output').value)return;let blob=new Blob([$('output').value],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kaamki-formatted.json';a.click();URL.revokeObjectURL(url)};
+"""
+}
+
+def page_html(slug, tool):
+    url=f"{BASE}/{slug}/"
+    schema={"@context":"https://schema.org","@type":"WebApplication","name":tool["name"],"url":url,"description":tool["description"],"applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+    crumb={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":tool["name"],"item":url}]}
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tool["title"]}</title><meta name="description" content="{tool["description"]}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{tool["title"]}"><meta property="og:description" content="{tool["description"]}"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary"><script type="application/ld+json">{json.dumps(schema)}</script><script type="application/ld+json">{json.dumps(crumb)}</script><link rel="icon" href="/favicon.svg"><style>{STYLE}</style></head><body><header><div class="head"><a class="brand" href="/">KaamKi ✦</a><a class="back" href="/">← All tools</a></div></header><main>{tool["html"]}<p class="hint">Free to use · No sign-up · Calculations run locally in your browser.</p></main><footer><a href="/">KaamKi home</a> · <a href="/guides/">Tool guides</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/terms/">Terms</a><br>© 2026 KaamKi</footer><script>{SCRIPT[slug]}</script></body></html>'''
+
+dist=Path("dist")
+for slug,tool in TOOLS.items():
+    p=dist/slug/"index.html";p.parent.mkdir(parents=True,exist_ok=True);p.write_text(page_html(slug,tool),encoding="utf-8")
+
+# Add searchable tool cards to the existing homepage, without replacing existing content.
+home=dist/"index.html";html=home.read_text(encoding="utf-8")
+cards='''<section id="new-tools" style="max-width:1100px;margin:28px auto;padding:0 18px"><h2>More free tools</h2><p>Useful calculators and developer utilities</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">'''
+for slug,t in TOOLS.items():
+    cards+=f'<a href="/{slug}/" style="display:block;padding:18px;background:#fff;border:1px solid #dce4f0;border-radius:14px;color:inherit;text-decoration:none"><strong>{t["name"]}</strong><span style="display:block;color:#60708a;font-size:.94rem;margin-top:5px">{t["description"].split(".")[0]}.</span></a>'
+cards+='</div></section>'
+if 'id="new-tools"' not in html:
+    html=re.sub(r'(<footer\b)',cards+r'\1',html,count=1,flags=re.I)
+    if 'id="new-tools"' not in html:
+        html=html.replace('</body>',cards+'</body>')
+html=html.replace('10 tools available','13 tools available')
+home.write_text(html,encoding="utf-8")
+
+# Extend the guide hub with crawlable links and useful summaries.
+guides=dist/"guides"/"index.html"
+if guides.exists():
+    gh=guides.read_text(encoding="utf-8")
+    extra=''.join(f'<li><a href="/{s}/">{t["name"]}</a><small>{t["description"]}</small></li>' for s,t in TOOLS.items())
+    gh=gh.replace('</ul>',extra+'</ul>')
+    guides.write_text(gh,encoding="utf-8")
+
+# Keep XML sitemap aligned with actual published pages; preserve existing entries and add new tools.
+sm=dist/"sitemap.xml"
+urls=[]
+if sm.exists():
+    urls=re.findall(r'<loc>(.*?)</loc>',sm.read_text(encoding="utf-8"))
+for slug in TOOLS:
+    u=f"{BASE}/{slug}/"
+    if u not in urls: urls.append(u)
+xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls)+'</urlset>\n'
+sm.write_text(xml,encoding="utf-8")
+print("KaamKi V11 add-ons generated: 3 tools, homepage links, guides and sitemap.")
