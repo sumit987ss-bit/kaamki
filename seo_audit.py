@@ -30,11 +30,11 @@ for slug in TOOLS:
         continue
     checks = {
         "unique canonical URL": f'<link rel="canonical" href="{BASE}/{slug}/">' in html,
-        "title": bool(re.search(r"<title>\\s*[^<]+</title>", html, re.I)),
-        "meta description": bool(re.search(r'<meta\\s+name="description"\\s+content="[^"]+"', html, re.I)),
-        "indexable robots": bool(re.search(r'<meta\\s+name="robots"\\s+content="index,follow', html, re.I)),
+        "title": bool(re.search(r"<title>\s*[^<]+</title>", html, re.I)),
+        "meta description": bool(re.search(r'<meta\s+name="description"\s+content="[^"]+"', html, re.I)),
+        "indexable robots": bool(re.search(r'<meta\s+name="robots"\s+content="index,follow', html, re.I)),
     }
-    schemas = re.findall(r'<script\\s+type="application/ld\\+json">(.*?)</script>', html, re.I | re.S)
+    schemas = re.findall(r'<script\s+type="application/ld\+json">(.*?)</script>', html, re.I | re.S)
     parsed = []
     for raw in schemas:
         try:
