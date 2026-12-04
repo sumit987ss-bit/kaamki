@@ -497,3 +497,8 @@ python3 enhance_tools.py
 for page in time-duration-calculator aspect-ratio-calculator json-formatter; do
   if [[ ! -s "dist/${page}/index.html" ]]; then echo "Build failed: missing V11 tool page ${page}"; exit 1; fi
 done
+
+# Run the SEO integrity gate before publishing to Cloudflare Pages.
+python3 -m py_compile seo_audit.py
+python3 seo_audit.py
+
