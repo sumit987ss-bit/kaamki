@@ -492,4 +492,8 @@ echo "KaamKi V10 verified: homepage, all 10 tool pages, branding, favicon and po
 # Cloudflare Web Analytics: trigger a fresh Pages deployment after enabling project analytics.
 
 # Generate V11 tools and refresh homepage, guides and sitemap.
+python3 -m py_compile enhance_tools.py
 python3 enhance_tools.py
+for page in time-duration-calculator aspect-ratio-calculator json-formatter; do
+  if [[ ! -s "dist/${page}/index.html" ]]; then echo "Build failed: missing V11 tool page ${page}"; exit 1; fi
+done
