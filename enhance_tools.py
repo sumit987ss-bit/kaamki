@@ -104,9 +104,12 @@ cards+='</div></section>'
 style='''<style id="kaamki-v11-card-style">.v11-tools{max-width:1100px;margin:32px auto;padding:28px 18px}.v11-heading{text-align:left;margin-bottom:18px}.v11-heading>span{font-size:11px;font-weight:800;letter-spacing:.12em;color:#285bd4}.v11-heading h2{font-size:25px;margin:5px 0;color:#172b52}.v11-heading p{margin:0;color:#65748d}.v11-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.v11-card{display:flex;flex-direction:column;gap:10px;min-height:220px;padding:21px;background:linear-gradient(145deg,#fff,#f6f9ff);border:1px solid #dce5f5;border-radius:18px;color:#172b52;text-decoration:none;box-shadow:0 7px 22px #183b710d;transition:transform .18s,box-shadow .18s}.v11-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #183b711a}.v11-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#eaf1ff;color:#245bdb;font-size:24px;font-weight:800}.v11-card-title{font-size:17px;font-weight:800}.v11-card-desc{font-size:13px;line-height:1.55;color:#64738d}.v11-card-cta{margin-top:auto;color:#245bdb;font-size:13px;font-weight:800;display:flex;justify-content:space-between}@media(max-width:560px){.v11-tools{padding:22px 13px}.v11-card{min-height:190px}}</style>'''
 if 'id="kaamki-v11-card-style"' not in html: html=html.replace('</head>',style+'</head>')
 html=re.sub(r'\\b10\\s+tools\\s+(?:available|found)\\b','13 tools available',html,flags=re.I)
-empty=re.search(r'<[^>]+>\\s*No tools found\\. Try a different search\\.\\s*</[^>]+>',html,flags=re.I)
-if empty: html=html[:empty.start()]+cards+html[empty.start():]
-else: html=html.replace('</footer>',cards+'</footer>')
+empty_pos=html.find('No tools found. Try a different search.')
+if empty_pos>=0:
+    empty_start=html.rfind('<',0,empty_pos)
+    html=html[:empty_start]+cards+html[empty_start:]
+else:
+    html=html.replace('</footer>',cards+'</footer>')
 home.write_text(html,encoding="utf-8")
 # Extend the guide hub with crawlable links and useful summaries.
 guides=dist/"guides"/"index.html"
