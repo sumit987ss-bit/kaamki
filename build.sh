@@ -494,6 +494,43 @@ echo "KaamKi V10 verified: homepage, all 10 tool pages, branding, favicon and po
 # Generate V11 tools and refresh homepage, guides and sitemap.
 python3 -m py_compile enhance_tools.py
 python3 enhance_tools.py
+
+# Add server-rendered, crawlable homepage links for every tool (not JS-only cards).
+python3 - <<'PY'
+from pathlib import Path
+import re
+home = Path("dist/index.html")
+html = home.read_text(encoding="utf-8")
+tools = [
+    ("age-calculator", "Age Calculator"),
+    ("image-to-pdf", "Image to PDF"),
+    ("image-compressor", "Image Compressor"),
+    ("percentage-calculator", "Percentage Calculator"),
+    ("word-counter", "Word Counter"),
+    ("qr-code-generator", "QR Code Generator"),
+    ("photo-size-reducer", "Photo Size Reducer"),
+    ("signature-resizer", "Signature Resizer"),
+    ("passport-photo-crop", "Passport Photo Crop"),
+    ("jpg-png-converter", "JPG/PNG Converter"),
+    ("time-duration-calculator", "Time Duration Calculator"),
+    ("aspect-ratio-calculator", "Aspect Ratio Calculator"),
+    ("json-formatter", "JSON Formatter"),
+]
+links = "".join(f'<li><a href="/{slug}/">{label}</a></li>' for slug, label in tools)
+section = (
+    '<section id="all-kaamki-tools" aria-labelledby="all-kaamki-tools-title" '
+    'style="max-width:1100px;margin:28px auto;padding:20px">'
+    '<h2 id="all-kaamki-tools-title">Explore all 13 free tools</h2>'
+    '<ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding-left:20px">'
+    + links + '</ul></section>'
+)
+html = re.sub(r'<section id="all-kaamki-tools".*?</section>\s*', '', html, flags=re.I | re.S)
+if not re.search(r'</body\s*>', html, re.I):
+    raise SystemExit("Cannot add crawlable tool links: homepage has no closing body tag")
+html = re.sub(r'</body\s*>', lambda _: section + '\n</body>', html, count=1, flags=re.I)
+home.write_text(html, encoding="utf-8")
+print("Added 13 server-rendered homepage tool links.")
+PY
 for page in time-duration-calculator aspect-ratio-calculator json-formatter; do
   if [[ ! -s "dist/${page}/index.html" ]]; then echo "Build failed: missing V11 tool page ${page}"; exit 1; fi
 done
