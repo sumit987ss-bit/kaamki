@@ -594,7 +594,7 @@ if re.search(integration_pattern, html, flags=re.I|re.S):
     html = re.sub(integration_pattern, lambda _: script, html, count=1, flags=re.I|re.S)
 else:
     # The V10 homepage does not contain this integration yet; insert it instead of silently doing nothing.
-    html, inserted = re.subn(r'</body\s*>', lambda m: script + '\\n' + m.group(0), html, count=1, flags=re.I)
+    html, inserted = re.subn(r'</body\s*>', lambda m: script + '\n' + m.group(0), html, count=1, flags=re.I)
     if inserted != 1:
         raise SystemExit("Homepage integration failed: </body> not found")
 if 'id="kaamki-v14-home-integration"' not in html:
