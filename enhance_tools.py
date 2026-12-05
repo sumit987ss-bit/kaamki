@@ -118,6 +118,7 @@ sitemap_tree.write(sitemap_path, encoding="utf-8", xml_declaration=True)
 # Keep links in the HTML and make search/filter work across all 13 tools.
 home = dist / "index.html"
 html = home.read_text(encoding="utf-8")
+html = re.sub(r"\\b10\\s+tools\\s+available\\b", "13 tools available", html, count=1, flags=re.I)
 integration = r"""
 <script id="kaamki-v14-home-integration">
 (function(){
