@@ -62,8 +62,13 @@ except Exception as exc:
     errors.append(f"Invalid sitemap XML: {exc}")
 
 for slug in TOOLS:
-    if slug not in home:
-        errors.append(f"Homepage integration does not reference {slug}")
+    if f'href="/{slug}/"' not in home:
+        errors.append(f"Homepage is missing a crawlable link to {slug}")
+
+guide_hub = read("dist/guides/index.html")
+for slug in TOOLS:
+    if f'href="/{slug}/"' not in guide_hub:
+        errors.append(f"Guides hub is missing a crawlable link to {slug}")
 
 if errors:
     print("KaamKi SEO build audit FAILED:")
