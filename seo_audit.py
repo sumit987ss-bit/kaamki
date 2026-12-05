@@ -5,6 +5,8 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
 
 BASE = "https://kaamki.pages.dev"
 TOOLS = [
@@ -63,13 +65,38 @@ try:
 except Exception as exc:
     errors.append(f"Invalid sitemap XML: {exc}")
 
+class HrefCollector(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hrefs = []
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key.lower() == "href" and value:
+                self.hrefs.append(value.strip())
+
+def linked_paths(html):
+    parser = HrefCollector()
+    parser.feed(html)
+    paths = set()
+    for href in parser.hrefs:
+        absolute = urljoin(BASE + "/", href)
+        path = urlsplit(absolute).path
+        path = re.sub(r"/+", "/", path)
+        path = path.rstrip("/")
+        if path.endswith("/index.html"):
+            path = path[:-11].rstrip("/")
+        paths.add(path)
+    return paths
+
+home_paths = linked_paths(home)
 for slug in TOOLS:
-    if f'href="/{slug}/"' not in home:
+    if f"/{slug}" not in home_paths:
         errors.append(f"Homepage is missing a crawlable link to {slug}")
 
 guide_hub = read("dist/guides/index.html")
+guide_paths = linked_paths(guide_hub)
 for slug in TOOLS:
-    if f'href="/{slug}/"' not in guide_hub:
+    if f"/{slug}" not in guide_paths:
         errors.append(f"Guides hub is missing a crawlable link to {slug}")
 
 if errors:
