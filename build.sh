@@ -527,9 +527,9 @@ descriptions = {
     "json-formatter": "Format, validate and minify JSON, then copy or download the result.",
 }
 # Correct the visible count in the actual server-rendered HTML.
-html, count = re.subn(r"10\\s+tools\\s+available", "13 tools available", html, count=1, flags=re.I)
+html, count = re.subn(r"10\s+tools\s+available", "13 tools available", html, count=1, flags=re.I)
 if count == 0:
-    html = re.sub(r"10(?=\\s*</?[^>]*>\\s*tools)", "13", html, count=1, flags=re.I)
+    html = re.sub(r"10(?=\s*</?[^>]*>\s*tools)", "13", html, count=1, flags=re.I)
 
 # Replace the previous JS integration with a small, predictable card integration.
 script = r"""<script id="kaamki-v14-home-integration">
@@ -568,9 +568,9 @@ script = r"""<script id="kaamki-v14-home-integration">
   const oldSection=document.getElementById("all-kaamki-tools");
   if(oldSection) oldSection.remove();
   const countNodes=Array.from(document.querySelectorAll("body *")).filter(el=>el.children.length===0);
-  countNodes.forEach(el=>{if(/10\\s+tools\\s+available/i.test(el.textContent||""))el.textContent=el.textContent.replace(/10\\s+tools\\s+available/i,"13 tools available")});
+  countNodes.forEach(el=>{if(/10\s+tools\s+available/i.test(el.textContent||""))el.textContent=el.textContent.replace(/10\s+tools\s+available/i,"13 tools available")});
   const search=document.querySelector('input[placeholder*="Search tools"],input[aria-label*="Search tools"],input[type="search"]');
-  const allCards=()=>Array.from(grid.querySelectorAll("a[href]")).filter(a=>/\\/(age-calculator|percentage-calculator|image-to-pdf|image-compressor|word-counter|qr-code-generator|photo-size-reducer|signature-resizer|passport-photo-crop|jpg-png-converter|time-duration-calculator|aspect-ratio-calculator|json-formatter)\\//.test(a.getAttribute("href")||""));
+  const allCards=()=>Array.from(grid.querySelectorAll("a[href]")).filter(a=>/\/(age-calculator|percentage-calculator|image-to-pdf|image-compressor|word-counter|qr-code-generator|photo-size-reducer|signature-resizer|passport-photo-crop|jpg-png-converter|time-duration-calculator|aspect-ratio-calculator|json-formatter)\//.test(a.getAttribute("href")||""));
   let category="all";
   const categories={"age-calculator":"calculators","percentage-calculator":"calculators","time-duration-calculator":"calculators","image-to-pdf":"image-pdf","image-compressor":"image-pdf","photo-size-reducer":"india-forms","signature-resizer":"india-forms","passport-photo-crop":"india-forms","jpg-png-converter":"image-pdf","aspect-ratio-calculator":"image-pdf","word-counter":"everyday","qr-code-generator":"everyday","json-formatter":"everyday"};
   function apply(){
@@ -589,12 +589,12 @@ script = r"""<script id="kaamki-v14-home-integration">
   apply();
 })();
 </script>"""
-html = re.sub(r'<script\\s+id=["\\']kaamki-v14-home-integration["\\']>.*?</script>', lambda _: script, html, count=1, flags=re.I|re.S)
+html = re.sub(r'<script\s+id=["\']kaamki-v14-home-integration["\']>.*?</script>', lambda _: script, html, count=1, flags=re.I|re.S)
 # Keep all tool URLs in server-rendered HTML for crawlers and no-JS navigation.
 links = "".join(f'<a href="/{slug}/">{label}</a>' for slug,label in tools)
 nav = '<nav aria-label="All KaamKi tools" class="kaamki-crawlable-links" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">' + links + '</nav>'
-html = re.sub(r'<nav\\s+aria-label=["\\']All KaamKi tools["\\'][^>]*>.*?</nav>', '', html, flags=re.I|re.S)
-html = re.sub(r'</body\\s*>', nav + '\\n</body>', html, count=1, flags=re.I)
+html = re.sub(r'<nav\s+aria-label=["\']All KaamKi tools["\'][^>]*>.*?</nav>', '', html, flags=re.I|re.S)
+html = re.sub(r'</body\s*>', nav + '\n</body>', html, count=1, flags=re.I)
 home.write_text(html, encoding="utf-8")
 print("Homepage updated: 13 tools, matching card grid, no duplicate plain list.")
 PY
