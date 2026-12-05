@@ -498,42 +498,107 @@ echo "KaamKi V10 verified: homepage, all 10 tool pages, branding, favicon and po
 python3 -m py_compile enhance_tools.py
 python3 enhance_tools.py
 
-# Add server-rendered, crawlable homepage links for every tool (not JS-only cards).
+# Keep all 13 homepage links crawlable, but render the new tools as matching cards in the main grid.
 python3 - <<'PY'
 from pathlib import Path
 import re
+
 home = Path("dist/index.html")
 html = home.read_text(encoding="utf-8")
+
 tools = [
-    ("age-calculator", "Age Calculator"),
-    ("image-to-pdf", "Image to PDF"),
-    ("image-compressor", "Image Compressor"),
-    ("percentage-calculator", "Percentage Calculator"),
-    ("word-counter", "Word Counter"),
-    ("qr-code-generator", "QR Code Generator"),
-    ("photo-size-reducer", "Photo Size Reducer"),
-    ("signature-resizer", "Signature Resizer"),
-    ("passport-photo-crop", "Passport Photo Crop"),
-    ("jpg-png-converter", "JPG/PNG Converter"),
-    ("time-duration-calculator", "Time Duration Calculator"),
-    ("aspect-ratio-calculator", "Aspect Ratio Calculator"),
-    ("json-formatter", "JSON Formatter"),
+    ("age-calculator", "🎂 Age Calculator"),
+    ("percentage-calculator", "🧮 Percentage Calculator"),
+    ("image-to-pdf", "📄 Image to PDF"),
+    ("image-compressor", "🖼️ Image Compressor"),
+    ("word-counter", "✍️ Word Counter"),
+    ("qr-code-generator", "🔳 QR Code Generator"),
+    ("photo-size-reducer", "📸 Photo Size Reducer"),
+    ("signature-resizer", "✍️ Signature Resizer"),
+    ("passport-photo-crop", "🪪 Passport Photo Crop"),
+    ("jpg-png-converter", "🔄 JPG / PNG Converter"),
+    ("time-duration-calculator", "⏱️ Time Duration Calculator"),
+    ("aspect-ratio-calculator", "📐 Aspect Ratio Calculator"),
+    ("json-formatter", "🧩 JSON Formatter"),
 ]
-links = "".join(f'<li><a href="/{slug}/">{label}</a></li>' for slug, label in tools)
-section = (
-    '<section id="all-kaamki-tools" aria-labelledby="all-kaamki-tools-title" '
-    'style="max-width:1100px;margin:28px auto;padding:20px">'
-    '<h2 id="all-kaamki-tools-title">Explore all 13 free tools</h2>'
-    '<ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding-left:20px">'
-    + links + '</ul></section>'
-)
-html = re.sub(r'<section id="all-kaamki-tools".*?</section>\s*', '', html, flags=re.I | re.S)
-if not re.search(r'</body\s*>', html, re.I):
-    raise SystemExit("Cannot add crawlable tool links: homepage has no closing body tag")
-html = re.sub(r'</body\s*>', lambda _: section + '\n</body>', html, count=1, flags=re.I)
+descriptions = {
+    "time-duration-calculator": "Calculate elapsed time, overnight shifts, breaks and weekly work hours.",
+    "aspect-ratio-calculator": "Find simplified image and video ratios and resize without stretching.",
+    "json-formatter": "Format, validate and minify JSON, then copy or download the result.",
+}
+# Correct the visible count in the actual server-rendered HTML.
+html, count = re.subn(r"10\\s+tools\\s+available", "13 tools available", html, count=1, flags=re.I)
+if count == 0:
+    html = re.sub(r"10(?=\\s*</?[^>]*>\\s*tools)", "13", html, count=1, flags=re.I)
+
+# Replace the previous JS integration with a small, predictable card integration.
+script = r"""<script id="kaamki-v14-home-integration">
+(function(){
+  const tools = [
+    ["time-duration-calculator","⏱️ Time Duration Calculator","Calculate elapsed time, overnight shifts, breaks and weekly work hours."],
+    ["aspect-ratio-calculator","📐 Aspect Ratio Calculator","Find simplified image and video ratios and resize without stretching."],
+    ["json-formatter","🧩 JSON Formatter","Format, validate and minify JSON, then copy or download the result."]
+  ];
+  const hrefFor = slug => "/"+slug+"/";
+  const links = Array.from(document.querySelectorAll('a[href]'));
+  const primary = links.find(a => a.getAttribute('href') === hrefFor("age-calculator"));
+  if (!primary) return;
+  const popular = ["age-calculator","percentage-calculator","image-to-pdf","image-compressor","word-counter","qr-code-generator"];
+  let grid = null;
+  for (let node=primary.parentElement; node; node=node.parentElement) {
+    const directCards = Array.from(node.children).filter(child =>
+      popular.some(slug => child.matches?.('a[href="'+hrefFor(slug)+'"]') ||
+        child.querySelector?.('a[href="'+hrefFor(slug)+'"]'))
+    );
+    if (directCards.length >= 6) { grid=node; break; }
+  }
+  if (!grid) return;
+  const style=document.createElement("style");
+  style.textContent='.kaamki-extra-tool-card{display:flex!important;flex-direction:column;justify-content:flex-start;gap:9px;min-height:150px;padding:18px;border:1px solid #dce5f5;border-radius:16px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 6px 20px rgba(24,59,113,.06)}.kaamki-extra-tool-card strong{font-size:inherit;font-weight:700}.kaamki-extra-tool-card span{font-size:.92em;line-height:1.5;opacity:.78}.kaamki-extra-tool-card:hover{border-color:#9bb8f5;transform:translateY(-2px)}';
+  document.head.appendChild(style);
+  tools.forEach(([slug,title,description])=>{
+    if (grid.querySelector('a[href="'+hrefFor(slug)+'"]')) return;
+    const card=primary.cloneNode(false);
+    card.href=hrefFor(slug);
+    card.classList.add("kaamki-extra-tool-card");
+    card.innerHTML="<strong>"+title+"</strong><span>"+description+"</span>";
+    card.setAttribute("aria-label",title);
+    grid.appendChild(card);
+  });
+  const oldSection=document.getElementById("all-kaamki-tools");
+  if(oldSection) oldSection.remove();
+  const countNodes=Array.from(document.querySelectorAll("body *")).filter(el=>el.children.length===0);
+  countNodes.forEach(el=>{if(/10\\s+tools\\s+available/i.test(el.textContent||""))el.textContent=el.textContent.replace(/10\\s+tools\\s+available/i,"13 tools available")});
+  const search=document.querySelector('input[placeholder*="Search tools"],input[aria-label*="Search tools"],input[type="search"]');
+  const allCards=()=>Array.from(grid.querySelectorAll("a[href]")).filter(a=>/\\/(age-calculator|percentage-calculator|image-to-pdf|image-compressor|word-counter|qr-code-generator|photo-size-reducer|signature-resizer|passport-photo-crop|jpg-png-converter|time-duration-calculator|aspect-ratio-calculator|json-formatter)\\//.test(a.getAttribute("href")||""));
+  let category="all";
+  const categories={"age-calculator":"calculators","percentage-calculator":"calculators","time-duration-calculator":"calculators","image-to-pdf":"image-pdf","image-compressor":"image-pdf","photo-size-reducer":"india-forms","signature-resizer":"india-forms","passport-photo-crop":"india-forms","jpg-png-converter":"image-pdf","aspect-ratio-calculator":"image-pdf","word-counter":"everyday","qr-code-generator":"everyday","json-formatter":"everyday"};
+  function apply(){
+    const q=(search?.value||"").trim().toLowerCase();
+    allCards().forEach(a=>{
+      const slug=(a.getAttribute("href")||"").split("/").filter(Boolean).pop();
+      a.hidden=!(category==="all"||categories[slug]===category) || (!!q&&!((a.textContent+" "+slug).toLowerCase().includes(q)));
+    });
+  }
+  if(search) search.addEventListener("input",apply);
+  document.querySelectorAll("button").forEach(b=>{
+    const key=(b.textContent||"").trim().toLowerCase();
+    const map={"all tools":"all","calculators":"calculators","image & pdf":"image-pdf","everyday tools":"everyday","india forms":"india-forms"};
+    if(map[key]) b.addEventListener("click",()=>{category=map[key];apply()});
+  });
+  apply();
+})();
+</script>"""
+html = re.sub(r'<script\\s+id=["\\']kaamki-v14-home-integration["\\']>.*?</script>', lambda _: script, html, count=1, flags=re.I|re.S)
+# Keep all tool URLs in server-rendered HTML for crawlers and no-JS navigation.
+links = "".join(f'<a href="/{slug}/">{label}</a>' for slug,label in tools)
+nav = '<nav aria-label="All KaamKi tools" class="kaamki-crawlable-links" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">' + links + '</nav>'
+html = re.sub(r'<nav\\s+aria-label=["\\']All KaamKi tools["\\'][^>]*>.*?</nav>', '', html, flags=re.I|re.S)
+html = re.sub(r'</body\\s*>', nav + '\\n</body>', html, count=1, flags=re.I)
 home.write_text(html, encoding="utf-8")
-print("Added 13 server-rendered homepage tool links.")
+print("Homepage updated: 13 tools, matching card grid, no duplicate plain list.")
 PY
+
 for page in time-duration-calculator aspect-ratio-calculator json-formatter; do
   if [[ ! -s "dist/${page}/index.html" ]]; then echo "Build failed: missing V11 tool page ${page}"; exit 1; fi
 done
