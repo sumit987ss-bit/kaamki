@@ -604,6 +604,12 @@ links = "".join(f'<a href="/{slug}/">{label}</a>' for slug,label in tools)
 nav = '<nav aria-label="All KaamKi tools" class="kaamki-crawlable-links" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">' + links + '</nav>'
 html = re.sub(r'<nav\s+aria-label=["\']All KaamKi tools["\'][^>]*>.*?</nav>', '', html, flags=re.I|re.S)
 html = re.sub(r'</body\s*>', nav + '\n</body>', html, count=1, flags=re.I)
+# Run the card integration only after the crawlable links have been parsed into the DOM.
+match = re.search(r'<script\s+id=["\']kaamki-v14-home-integration["\']>.*?</script>', html, flags=re.I | re.S)
+if match:
+    integration_block = match.group(0)
+    html = html[:match.start()] + html[match.end():]
+    html = re.sub(r'</body\s*>', integration_block + '\n</body>', html, count=1, flags=re.I)
 home.write_text(html, encoding="utf-8")
 print("Homepage updated: 13 tools, matching card grid, no duplicate plain list.")
 PY
