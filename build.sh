@@ -541,15 +541,16 @@ script = r"""<script id="kaamki-v14-home-integration">
   ];
   const hrefFor = slug => "/"+slug+"/";
   const links = Array.from(document.querySelectorAll('a[href]'));
-  const primary = links.find(a => a.getAttribute('href') === hrefFor("age-calculator"));
+  const toolPath = a => { try { return new URL(a.getAttribute("href") || "", location.href).pathname.replace(/\\/+$/, ""); } catch(e) { return (a.getAttribute("href") || "").replace(/\\/+$/, ""); } };
+  const primary = links.find(a => toolPath(a).endsWith("/age-calculator"));
   if (!primary) return;
   const popular = ["age-calculator","percentage-calculator","image-to-pdf","image-compressor","word-counter","qr-code-generator"];
   let grid = null;
   for (let node=primary.parentElement; node; node=node.parentElement) {
-    const directCards = Array.from(node.children).filter(child =>
-      popular.some(slug => child.matches?.('a[href="'+hrefFor(slug)+'"]') ||
-        child.querySelector?.('a[href="'+hrefFor(slug)+'"]'))
-    );
+    const directCards = Array.from(node.children).filter(child => {
+      const anchors = [...(child.matches?.("a[href]") ? [child] : []), ...Array.from(child.querySelectorAll?.("a[href]") || [])];
+      return anchors.some(a => popular.some(slug => toolPath(a).endsWith("/" + slug)));
+    });
     if (directCards.length >= 6) { grid=node; break; }
   }
   if (!grid) return;
