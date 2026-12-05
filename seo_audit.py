@@ -28,6 +28,16 @@ def read(path):
 home = read("dist/index.html")
 if "13 tools available" not in home:
     errors.append("Homepage tool count is not 13")
+
+# The V11 tools must be visible in server-rendered HTML, not only hidden links or JavaScript.
+visible_section = re.search(r'<section id="kaamki-additional-tools".*?</section>', home, re.I | re.S)
+if not visible_section:
+    errors.append("Homepage is missing the visible V11 tools section")
+else:
+    for slug in ("time-duration-calculator", "aspect-ratio-calculator", "json-formatter"):
+        pattern = r'<a[^>]+href="/' + re.escape(slug) + r'/">'
+        if not re.search(pattern, visible_section.group(0), re.I):
+            errors.append(f"Homepage visible section is missing {slug}")
 for slug in TOOLS:
     html = read(f"dist/{slug}/index.html")
     if not html:
