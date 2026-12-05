@@ -449,6 +449,9 @@ footer{margin-top:28px;color:#64748b;font-size:.92rem}
 <li><a href="/word-counter/">Count words and characters in text</a><small>Understand word counts, character counts and differences between platforms.</small></li>
 <li><a href="/qr-code-generator/">Create and test a QR code</a><small>Make QR codes easier to scan and verify the destination before sharing.</small></li>
 <li><a href="/jpg-png-converter/">Choose between JPG and PNG formats</a><small>Learn about image quality, transparency and common format use cases.</small></li>
+<li><a href="/time-duration-calculator/">Calculate time duration and work hours</a><small>Calculate elapsed time, overnight shifts, breaks and weekly work totals.</small></li>
+<li><a href="/aspect-ratio-calculator/">Calculate image and video aspect ratios</a><small>Find simplified ratios and resize dimensions without stretching.</small></li>
+<li><a href="/json-formatter/">Format, minify and validate JSON</a><small>Beautify JSON, check syntax and download formatted output in your browser.</small></li>
 </ul>
 <footer><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a></footer>
 </main></body></html>"""
