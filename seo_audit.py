@@ -24,6 +24,8 @@ def read(path):
     return p.read_text(encoding="utf-8")
 
 home = read("dist/index.html")
+if "13 tools available" not in home:
+    errors.append("Homepage tool count is not 13")
 for slug in TOOLS:
     html = read(f"dist/{slug}/index.html")
     if not html:
