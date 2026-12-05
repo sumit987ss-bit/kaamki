@@ -118,9 +118,10 @@ sitemap_tree.write(sitemap_path, encoding="utf-8", xml_declaration=True)
 # Keep links in the HTML and make search/filter work across all 13 tools.
 home = dist / "index.html"
 html = home.read_text(encoding="utf-8")
-html = re.sub(r"\b10\s+tools\s+available\b", "13 tools available", html, count=1, flags=re.I)
+html = re.sub(r"\b10\s+tools\s+(available|found)\b", lambda m: "13 tools " + m.group(1), html, count=1, flags=re.I)
 integration = r"""
 <script id="kaamki-v14-home-integration">
+document.addEventListener("DOMContentLoaded", function(){
 (function(){
   const categories = {
     'age-calculator':'calculators','percentage-calculator':'calculators',
@@ -218,9 +219,10 @@ integration = r"""
   const count = Array.from(document.querySelectorAll('body *')).find(el =>
     el.children.length === 0 && /\b10\s+tools\s+available\b/i.test(el.textContent || '')
   );
-  if (count) count.textContent = count.textContent.replace(/\b10\s+tools\s+available\b/i,'13 tools available');
+  if (count) count.textContent = count.textContent.replace(/\b10\s+tools\s+(available|found)\b/i,(_, word)=>'13 tools '+word);
   apply();
 })();
+});
 </script>
 """
 if 'id="kaamki-v14-home-integration"' not in html:
