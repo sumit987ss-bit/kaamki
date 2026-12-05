@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function(){
   };
   const slugs = Object.keys(categories);
   const isToolLink = a => slugs.some(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s));
-  const allLinks = () => Array.from(document.querySelectorAll('a[href]')).filter(isToolLink);
+  const allLinks = () => Array.from(document.querySelectorAll('a[href]')).filter(a => isToolLink(a) && !a.closest('nav[aria-label="All KaamKi tools"]'));
   const links = allLinks();
   const primary = links.find(a => (a.getAttribute('href') || '').includes('/age-calculator/'));
   if (!primary) return;
