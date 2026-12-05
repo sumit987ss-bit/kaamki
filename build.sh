@@ -589,7 +589,16 @@ script = r"""<script id="kaamki-v14-home-integration">
   apply();
 })();
 </script>"""
-html = re.sub(r'<script\s+id=["\']kaamki-v14-home-integration["\']>.*?</script>', lambda _: script, html, count=1, flags=re.I|re.S)
+integration_pattern = r'<script\s+id=["\']kaamki-v14-home-integration["\']>.*?</script>'
+if re.search(integration_pattern, html, flags=re.I|re.S):
+    html = re.sub(integration_pattern, lambda _: script, html, count=1, flags=re.I|re.S)
+else:
+    # The V10 homepage does not contain this integration yet; insert it instead of silently doing nothing.
+    html, inserted = re.subn(r'</body\s*>', lambda m: script + '\\n' + m.group(0), html, count=1, flags=re.I)
+    if inserted != 1:
+        raise SystemExit("Homepage integration failed: </body> not found")
+if 'id="kaamki-v14-home-integration"' not in html:
+    raise SystemExit("Homepage integration failed: script was not inserted")
 # Keep all tool URLs in server-rendered HTML for crawlers and no-JS navigation.
 links = "".join(f'<a href="/{slug}/">{label}</a>' for slug,label in tools)
 nav = '<nav aria-label="All KaamKi tools" class="kaamki-crawlable-links" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">' + links + '</nav>'
