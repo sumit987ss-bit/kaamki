@@ -610,7 +610,7 @@ match = re.search(r'<script\s+id=["\']kaamki-v14-home-integration["\']>.*?</scri
 if match:
     integration_block = match.group(0)
     html = html[:match.start()] + html[match.end():]
-    html = re.sub(r'</body\s*>', integration_block + '\n</body>', html, count=1, flags=re.I)
+    html = re.sub(r'</body\s*>', lambda _: integration_block + '\n</body>', html, count=1, flags=re.I)
 home.write_text(html, encoding="utf-8")
 print("Homepage updated: 13 tools, matching card grid, no duplicate plain list.")
 PY
