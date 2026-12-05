@@ -138,14 +138,23 @@ integration = r"""
   const primary = links.find(a => (a.getAttribute('href') || '').includes('/age-calculator/'));
   if (!primary) return;
 
+  const popularSlugs = ['age-calculator','percentage-calculator','image-to-pdf','image-compressor','word-counter','qr-code-generator'];
+  const isPopularCard = el => {
+    const candidates = [el, ...Array.from(el.querySelectorAll ? el.querySelectorAll('a[href]') : [])];
+    return candidates.some(a => a.matches && a.matches('a[href]') &&
+      popularSlugs.some(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s)));
+  };
   let primaryGrid = null;
+  let fallbackGrid = null;
   for (let node = primary.parentElement; node; node = node.parentElement) {
-    const count = Array.from(node.querySelectorAll('a[href]')).filter(a =>
-      ['age-calculator','percentage-calculator','image-to-pdf','image-compressor','word-counter','qr-code-generator']
-        .some(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s))
+    const descendants = Array.from(node.querySelectorAll('a[href]')).filter(a =>
+      popularSlugs.some(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s))
     ).length;
-    if (count >= 6) { primaryGrid = node; break; }
+    const directCards = Array.from(node.children).filter(isPopularCard).length;
+    if (directCards >= 6) { primaryGrid = node; break; }
+    if (!fallbackGrid && descendants >= 6) fallbackGrid = node;
   }
+  if (!primaryGrid) primaryGrid = fallbackGrid;
   if (!primaryGrid) return;
 
   const newSlugs = ['time-duration-calculator','aspect-ratio-calculator','json-formatter'];
