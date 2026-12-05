@@ -200,7 +200,7 @@ document.addEventListener("DOMContentLoaded", function(){
   );
   let category = 'all';
   const count = Array.from(document.querySelectorAll('body *')).find(el =>
-    el.children.length === 0 && /\\b\\d+\\s+tools\\s+(?:available|found)\\b/i.test(el.textContent || '')
+    el.children.length === 0 && /\b\d+\s+tools\s+(?:available|found)\b/i.test(el.textContent || '')
   );
   function apply(){
     const q = (search && search.value || '').trim().toLowerCase();
