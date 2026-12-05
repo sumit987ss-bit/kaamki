@@ -505,13 +505,13 @@ import re
 
 home = Path("dist/index.html")
 html = home.read_text(encoding="utf-8")
-html = re.sub(r"10\\s+tools\\s+available", "13 tools available", html, count=1, flags=re.I)
+html = re.sub(r"10\s+tools\s+available", "13 tools available", html, count=1, flags=re.I)
 if "13 tools available" not in html:
     raise SystemExit("Homepage count update failed")
 
 # Remove any earlier generated version so repeated builds remain idempotent.
 html = re.sub(
-    r'<!-- KAAMKI-ADDITIONAL-TOOLS-START -->.*?<!-- KAAMKI-ADDITIONAL-TOOLS-END -->\\s*',
+    r'<!-- KAAMKI-ADDITIONAL-TOOLS-START -->.*?<!-- KAAMKI-ADDITIONAL-TOOLS-END -->\s*',
     "",
     html,
     flags=re.I | re.S,
@@ -545,9 +545,9 @@ section = (
     '<!-- KAAMKI-ADDITIONAL-TOOLS-END -->'
 )
 # Insert as static HTML before the footer: visible without JavaScript and available to crawlers.
-if not re.search(r'<footer\\b', html, flags=re.I):
+if not re.search(r'<footer\b', html, flags=re.I):
     raise SystemExit("Homepage integration failed: footer anchor not found")
-html, inserted = re.subn(r'<footer\\b', lambda m: section + m.group(0), html, count=1, flags=re.I)
+html, inserted = re.subn(r'<footer\b', lambda m: section + m.group(0), html, count=1, flags=re.I)
 if inserted != 1:
     raise SystemExit("Homepage integration failed: additional tools section not inserted")
 
@@ -560,8 +560,8 @@ tools = [
 ]
 nav_links = "".join('<a href="/' + slug + '/">' + slug.replace("-", " ") + '</a>' for slug in tools)
 nav = '<nav aria-label="All KaamKi tools" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">' + nav_links + '</nav>'
-html = re.sub(r'<nav\\s+aria-label=["\\']All KaamKi tools["\\'][^>]*>.*?</nav>', "", html, flags=re.I | re.S)
-html = re.sub(r'</body\\s*>', lambda m: nav + m.group(0), html, count=1, flags=re.I)
+html = re.sub(r'<nav\s+aria-label=["\']All KaamKi tools["\'][^>]*>.*?</nav>', "", html, flags=re.I | re.S)
+html = re.sub(r'</body\s*>', lambda m: nav + m.group(0), html, count=1, flags=re.I)
 home.write_text(html, encoding="utf-8")
 
 # Hard fail if the three new cards are not in the visible, server-rendered section.
