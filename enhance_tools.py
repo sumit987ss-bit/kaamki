@@ -199,6 +199,9 @@ document.addEventListener("DOMContentLoaded", function(){
     el.children.length === 0 && /No tools found\. Try a different search\./i.test(el.textContent || '')
   );
   let category = 'all';
+  const count = Array.from(document.querySelectorAll('body *')).find(el =>
+    el.children.length === 0 && /\\b\\d+\\s+tools\\s+(?:available|found)\\b/i.test(el.textContent || '')
+  );
   function apply(){
     const q = (search && search.value || '').trim().toLowerCase();
     let visible = 0;
@@ -209,6 +212,7 @@ document.addEventListener("DOMContentLoaded", function(){
       if (show) visible++;
     });
     if (empty) empty.hidden = visible > 0;
+    if (count) count.textContent = visible + ' tools found';
   }
   if (search) search.addEventListener('input', apply);
   document.querySelectorAll('button').forEach(b => {
@@ -216,10 +220,6 @@ document.addEventListener("DOMContentLoaded", function(){
     const map = {'all tools':'all','calculators':'calculators','image & pdf':'image-pdf','everyday tools':'everyday','india forms':'india-forms'};
     if (map[label]) b.addEventListener('click', () => { category = map[label]; apply(); });
   });
-  const count = Array.from(document.querySelectorAll('body *')).find(el =>
-    el.children.length === 0 && /\b10\s+tools\s+available\b/i.test(el.textContent || '')
-  );
-  if (count) count.textContent = count.textContent.replace(/\b10\s+tools\s+(available|found)\b/i,(_, word)=>'13 tools '+word);
   apply();
 })();
 });
