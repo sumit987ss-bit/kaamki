@@ -93,82 +93,129 @@ dist=Path("dist")
 for slug,tool in TOOLS.items():
     p=dist/slug/"index.html";p.parent.mkdir(parents=True,exist_ok=True);p.write_text(page_html(slug,tool),encoding="utf-8")
 
-# Integrate all three new tools into the homepage's primary tool collection.
-# The generated cards clone the existing card's outer classes so the design remains consistent.
-home=dist/"index.html";html=home.read_text(encoding="utf-8")
-html=re.sub(r'<section id="new-tools".*?</section>','',html,flags=re.I|re.S)
+
+# Ensure the published sitemap contains all 13 tool pages and the main site pages.
+import xml.etree.ElementTree as ET
+sitemap_path = dist / "sitemap.xml"
+if not sitemap_path.is_file():
+    raise SystemExit("SEO build failed: dist/sitemap.xml is missing")
+ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
+sitemap_tree = ET.parse(sitemap_path)
+sitemap_root = sitemap_tree.getroot()
+ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+existing_urls = {node.text for node in sitemap_root.findall(f".//{ns}loc") if node.text}
+required_urls = [BASE + "/"] + [BASE + f"/{slug}/" for slug in TOOLS] + [
+    BASE + "/guides/", BASE + "/privacy-policy/", BASE + "/terms/"
+]
+for url in required_urls:
+    if url not in existing_urls:
+        url_node = ET.SubElement(sitemap_root, ns + "url")
+        loc_node = ET.SubElement(url_node, ns + "loc")
+        loc_node.text = url
+sitemap_tree.write(sitemap_path, encoding="utf-8", xml_declaration=True)
+
+# Move the three already-generated tool links into the same primary card grid as the original tools.
+# Keep links in the HTML and make search/filter work across all 13 tools.
+home = dist / "index.html"
+html = home.read_text(encoding="utf-8")
 integration = r"""
-<script id="kaamki-v11-home-integration">
+<script id="kaamki-v14-home-integration">
 (function(){
-  const newTools = [
-    {slug:'time-duration-calculator',name:'Time Duration Calculator',icon:'⏱️',desc:'Calculate hours between times, overnight shifts and weekly work totals.',category:'calculators',terms:'time duration hours minutes shift work'},
-    {slug:'aspect-ratio-calculator',name:'Aspect Ratio Calculator',icon:'▧',desc:'Calculate image ratios and resize dimensions without distortion.',category:'image-pdf',terms:'aspect ratio image dimensions resize'},
-    {slug:'json-formatter',name:'JSON Formatter',icon:'{ }',desc:'Format, validate and minify JSON in your browser.',category:'everyday',terms:'json formatter validate beautify minify'}
-  ];
-  const known = {
-    'age-calculator':'calculators','percentage-calculator':'calculators','time-duration-calculator':'calculators',
-    'image-to-pdf':'image-pdf','image-compressor':'image-pdf','photo-size-reducer':'india-forms',
-    'signature-resizer':'india-forms','passport-photo-crop':'india-forms','jpg-png-converter':'image-pdf',
-    'aspect-ratio-calculator':'image-pdf','word-counter':'everyday','qr-code-generator':'everyday','json-formatter':'everyday'
+  const categories = {
+    'age-calculator':'calculators','percentage-calculator':'calculators',
+    'time-duration-calculator':'calculators',
+    'image-to-pdf':'image-pdf','image-compressor':'image-pdf',
+    'photo-size-reducer':'india-forms','signature-resizer':'india-forms',
+    'passport-photo-crop':'india-forms','jpg-png-converter':'image-pdf',
+    'aspect-ratio-calculator':'image-pdf',
+    'word-counter':'everyday','qr-code-generator':'everyday','json-formatter':'everyday'
   };
-  const anchors = Array.from(document.querySelectorAll('a[href]')).filter(a =>
-    Object.keys(known).some(slug => a.getAttribute('href').replace(/\/+$/,'').endsWith('/'+slug))
-  );
-  const first = anchors.find(a => a.getAttribute('href').includes('/age-calculator/')) || anchors[0];
-  if (!first) return;
-  const grid = first.parentElement;
-  newTools.forEach(t => {
-    if (document.querySelector('a[href="/'+t.slug+'/"]')) return;
-    const card = first.cloneNode(false);
-    card.href = '/'+t.slug+'/';
-    card.classList.add('kaamki-v11-integrated-card');
-    card.dataset.kaamkiTool = t.slug;
-    card.dataset.category = t.category;
-    card.setAttribute('aria-label',t.name);
-    card.innerHTML = '<span class="kaamki-v11-tool-icon">'+t.icon+'</span><strong>'+t.name+'</strong><span>'+t.desc+'</span>';
-    grid.appendChild(card);
-  });
-  const all = Array.from(document.querySelectorAll('a[href]')).filter(a =>
-    Object.keys(known).some(slug => a.getAttribute('href').replace(/\/+$/,'').endsWith('/'+slug))
-  );
+  const slugs = Object.keys(categories);
+  const isToolLink = a => slugs.some(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s));
+  const allLinks = () => Array.from(document.querySelectorAll('a[href]')).filter(isToolLink);
+  const links = allLinks();
+  const primary = links.find(a => (a.getAttribute('href') || '').includes('/age-calculator/'));
+  if (!primary) return;
+
+  let primaryGrid = null;
+  for (let node = primary.parentElement; node; node = node.parentElement) {
+    const count = Array.from(node.querySelectorAll('a[href]')).filter(a =>
+      ['age-calculator','percentage-calculator','image-to-pdf','image-compressor','word-counter','qr-code-generator']
+        .some(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s))
+    ).length;
+    if (count >= 6) { primaryGrid = node; break; }
+  }
+  if (!primaryGrid) return;
+
+  const newSlugs = ['time-duration-calculator','aspect-ratio-calculator','json-formatter'];
+  const newLinks = newSlugs.map(s => links.find(a => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s))).filter(Boolean);
+  const sourceSection = newLinks.length ? newLinks[0].closest('section') : null;
+  if (newLinks.length) {
+    const ancestors = [];
+    for (let node = newLinks[0].parentElement; node; node = node.parentElement) ancestors.push(node);
+    const sourceGrid = ancestors.find(node => newLinks.every(a => node.contains(a)));
+    if (sourceGrid && sourceGrid !== primaryGrid) {
+      newLinks.forEach(a => {
+        let shell = a;
+        while (shell.parentElement && shell.parentElement !== sourceGrid) shell = shell.parentElement;
+        if (shell.parentElement === sourceGrid) primaryGrid.appendChild(shell);
+      });
+    }
+    newLinks.forEach(a => {
+      const slug = newSlugs.find(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s));
+      a.classList.add('kaamki-v14-tool-card');
+      a.dataset.kaamkiTool = slug;
+      a.dataset.category = categories[slug];
+      a.dataset.searchText = (a.textContent + ' ' + slug).toLowerCase();
+    });
+    if (sourceSection && sourceSection !== primaryGrid.closest('section') &&
+        !sourceSection.querySelector('a[href]')) sourceSection.remove();
+  }
+
+  const all = allLinks();
   all.forEach(a => {
-    const slug = Object.keys(known).find(s => a.getAttribute('href').replace(/\/+$/,'').endsWith('/'+s));
+    const slug = slugs.find(s => (a.getAttribute('href') || '').replace(/\/+$/,'').endsWith('/'+s));
     a.dataset.kaamkiTool = slug;
-    a.dataset.category = known[slug];
-    a.dataset.searchText = (a.textContent+' '+slug).toLowerCase();
+    a.dataset.category = categories[slug];
+    a.dataset.searchText = (a.textContent + ' ' + slug).toLowerCase();
   });
   const style = document.createElement('style');
-  style.textContent = '.kaamki-v11-integrated-card{display:flex!important;flex-direction:column;gap:9px;min-height:190px;padding:18px;border:1px solid #dce5f5;border-radius:16px;background:#fff;color:#172b52;text-decoration:none;box-shadow:0 6px 20px #183b710d}.kaamki-v11-integrated-card strong{font-size:16px}.kaamki-v11-integrated-card>span:last-child{font-size:13px;line-height:1.5;color:#64738d}.kaamki-v11-tool-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#eaf1ff;color:#245bdb;font-size:21px;font-weight:800}';
+  style.textContent = '.kaamki-v14-tool-card{display:flex!important;flex-direction:column;gap:9px;min-height:180px;padding:18px;border:1px solid #dce5f5;border-radius:16px;background:#fff;color:#172b52;text-decoration:none;box-shadow:0 6px 20px #183b710d}.kaamki-v14-tool-card strong{font-size:16px}.kaamki-v14-tool-card:hover{border-color:#9bb8f5;transform:translateY(-2px)}';
   document.head.appendChild(style);
+
   const search = document.querySelector('input[placeholder*="Search tools"],input[aria-label*="Search tools"],input[type="search"]');
-  const empty = Array.from(document.querySelectorAll('body *')).find(el => el.children.length===0 && /No tools found\. Try a different search\./i.test(el.textContent||''));
+  const empty = Array.from(document.querySelectorAll('body *')).find(el =>
+    el.children.length === 0 && /No tools found\. Try a different search\./i.test(el.textContent || '')
+  );
   let category = 'all';
   function apply(){
-    const q=(search && search.value || '').trim().toLowerCase();
-    let visible=0;
-    all.forEach(a=>{
-      const show=(category==='all'||a.dataset.category===category) && (!q||a.dataset.searchText.includes(q));
-      a.hidden=!show;
-      if(show) visible++;
+    const q = (search && search.value || '').trim().toLowerCase();
+    let visible = 0;
+    all.forEach(a => {
+      const show = (category === 'all' || a.dataset.category === category) &&
+        (!q || (a.dataset.searchText || '').includes(q));
+      a.hidden = !show;
+      if (show) visible++;
     });
-    if(empty) empty.hidden=visible>0;
+    if (empty) empty.hidden = visible > 0;
   }
-  if(search) search.addEventListener('input',apply);
-  document.querySelectorAll('button').forEach(b=>{
-    const label=(b.textContent||'').trim().toLowerCase();
-    const map={'all tools':'all','calculators':'calculators','image & pdf':'image-pdf','everyday tools':'everyday','india forms':'india-forms'};
-    if(map[label]) b.addEventListener('click',()=>{category=map[label];apply()});
+  if (search) search.addEventListener('input', apply);
+  document.querySelectorAll('button').forEach(b => {
+    const label = (b.textContent || '').trim().toLowerCase();
+    const map = {'all tools':'all','calculators':'calculators','image & pdf':'image-pdf','everyday tools':'everyday','india forms':'india-forms'};
+    if (map[label]) b.addEventListener('click', () => { category = map[label]; apply(); });
   });
-  const count = Array.from(document.querySelectorAll('body *')).find(el=>el.children.length===0 && /\b10\s+tools\s+available\b/i.test(el.textContent||''));
-  if(count) count.textContent=count.textContent.replace(/\b10\s+tools\s+available\b/i,'13 tools available');
+  const count = Array.from(document.querySelectorAll('body *')).find(el =>
+    el.children.length === 0 && /\b10\s+tools\s+available\b/i.test(el.textContent || '')
+  );
+  if (count) count.textContent = count.textContent.replace(/\b10\s+tools\s+available\b/i,'13 tools available');
   apply();
 })();
 </script>
 """
-if (!html.includes('id="kaamki-v11-home-integration"')) {
-  html = html.replace('</body>', integration + '\n</body>');
-}
-home.write_text(html,encoding="utf-8")
+if 'id="kaamki-v14-home-integration"' not in html:
+    html = re.sub(r"</body\s*>", lambda _: integration + "\n</body>", html, count=1, flags=re.I)
+home.write_text(html, encoding="utf-8")
 
 # Extend the guide hub with crawlable links and useful summaries.
 guides=dist/"guides"/"index.html"
