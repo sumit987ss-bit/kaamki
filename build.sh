@@ -584,4 +584,6 @@ python3 -m py_compile homepage_v12.py
 python3 homepage_v12.py
 python3 -m py_compile seo_audit.py
 python3 seo_audit.py
+python3 -m py_compile tool_quality_audit.py
+python3 tool_quality_audit.py
 
