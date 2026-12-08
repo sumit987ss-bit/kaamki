@@ -66,18 +66,44 @@ for slug in TOOLS:
             errors.append(f"{slug}: missing/invalid {label}")
 
 sitemap = read("dist/sitemap.xml")
+expected_urls = {
+    f"{BASE}/", f"{BASE}/guides/",
+    *(f"{BASE}/{slug}/" for slug in TOOLS),
+    f"{BASE}/privacy-policy/", f"{BASE}/terms/",
+}
 try:
     root = ET.fromstring(sitemap)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    urls = {node.text for node in root.findall(".//s:loc", ns)}
-    for slug in TOOLS:
-        expected = f"{BASE}/{slug}/"
-        if expected not in urls:
-            errors.append(f"Sitemap missing {expected}")
-    if f"{BASE}/" not in urls:
-        errors.append("Sitemap missing homepage")
+    if root.tag != "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset":
+        errors.append("Sitemap root must be the standard sitemap urlset element")
+    loc_nodes = root.findall(".//s:loc", ns)
+    loc_values = [(node.text or "").strip() for node in loc_nodes]
+    urls = set(loc_values)
+    if len(loc_values) != len(urls):
+        errors.append("Sitemap contains duplicate URLs")
+    missing = sorted(expected_urls - urls)
+    unexpected = sorted(urls - expected_urls)
+    for url in missing:
+        errors.append(f"Sitemap missing expected page: {url}")
+    for url in unexpected:
+        errors.append(f"Sitemap contains unexpected URL: {url}")
+    for url in urls:
+        parsed_url = urlsplit(url)
+        if parsed_url.scheme != "https" or parsed_url.netloc != "kaamki.pages.dev":
+            errors.append(f"Sitemap URL must use the canonical HTTPS host: {url}")
+        if parsed_url.query or parsed_url.fragment:
+            errors.append(f"Sitemap URL must not contain a query or fragment: {url}")
 except Exception as exc:
     errors.append(f"Invalid sitemap XML: {exc}")
+
+robots = read("dist/robots.txt")
+sitemap_directives = re.findall(r"^\\s*Sitemap:\\s*(\\S+)\\s*$", robots, re.I | re.M)
+if sitemap_directives != [f"{BASE}/sitemap.xml"]:
+    errors.append("robots.txt must contain exactly one canonical Sitemap directive")
+
+headers = read("dist/_headers")
+if not re.search(r"(?ms)^/sitemap\\.xml\\s*\\n(?:[ \\t]+[^\\n]*\\n)*[ \\t]+Content-Type:\\s*application/xml(?:;|\\s|$)", headers):
+    errors.append("_headers must declare application/xml for /sitemap.xml")
 
 class HrefCollector(HTMLParser):
     def __init__(self):
