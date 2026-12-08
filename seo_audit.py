@@ -97,12 +97,12 @@ except Exception as exc:
     errors.append(f"Invalid sitemap XML: {exc}")
 
 robots = read("dist/robots.txt")
-sitemap_directives = re.findall(r"^\\s*Sitemap:\\s*(\\S+)\\s*$", robots, re.I | re.M)
+sitemap_directives = re.findall(r"^\s*Sitemap:\s*(\S+)\s*$", robots, re.I | re.M)
 if sitemap_directives != [f"{BASE}/sitemap.xml"]:
     errors.append("robots.txt must contain exactly one canonical Sitemap directive")
 
 headers = read("dist/_headers")
-if not re.search(r"(?ms)^/sitemap\\.xml\\s*\\n(?:[ \\t]+[^\\n]*\\n)*[ \\t]+Content-Type:\\s*application/xml(?:;|\\s|$)", headers):
+if not re.search(r"(?ms)^/sitemap\.xml\s*\n(?:[ \t]+[^\n]*\n)*[ \t]+Content-Type:\s*application/xml(?:;|\s|$)", headers):
     errors.append("_headers must declare application/xml for /sitemap.xml")
 
 class HrefCollector(HTMLParser):
