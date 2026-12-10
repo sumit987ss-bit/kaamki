@@ -70,7 +70,7 @@ a{color:inherit}.site-header{background:#fff;border-bottom:1px solid var(--line)
 .header-nav{display:flex;gap:20px;align-items:center}.header-nav a{text-decoration:none;color:#42516a;font-size:.93rem;font-weight:650}.header-nav a:hover{color:var(--blue)}
 main{max-width:1120px;margin:auto;padding:35px 20px 64px}.hero{border-radius:26px;padding:clamp(25px,5vw,54px);background:linear-gradient(125deg,#172d61,#245bdb 62%,#6788ed);color:#fff;box-shadow:0 18px 45px #214c9c2b}
 .eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#d9e5ff}.hero h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.055em;max-width:760px;margin:12px 0}
-.hero p{font-size:1.08rem;color:#e7edff;max-width:700px;margin:0}.hero-points{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hero-points span{border:1px solid #ffffff42;background:#ffffff16;border-radius:999px;padding:6px 12px;font-size:.85rem}
+.hero p{font-size:1.08rem;color:#e7edff;max-width:700px;margin:0}.hero-points{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hero-points span{border:1px solid #ffffff42;background:#ffffff16;border-radius:999px;padding:6px 12px;font-size:.85rem}.share-site{border:1px solid #fff;background:#fff;color:#1b3f91;border-radius:999px;padding:7px 14px;font:700 .85rem system-ui;cursor:pointer}.share-site:hover{background:#eaf0ff}.share-site:focus-visible{outline:3px solid #fff;outline-offset:3px}#share-status{font-size:.82rem;color:#fff}
 .tools-section{padding-top:38px}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.section-heading h2{font-size:clamp(1.55rem,3vw,2rem);letter-spacing:-.035em;margin:0}.section-heading p{margin:4px 0 0;color:var(--muted)}
 .tool-count{white-space:nowrap;border:1px solid #dce5f4;background:#fff;border-radius:999px;padding:7px 12px;color:#41516c;font-size:.88rem;font-weight:700}
 .controls{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:12px;margin:20px 0 18px}.search-wrap{position:relative}.search-wrap input{width:100%;height:48px;border:1px solid #cfd9e9;border-radius:13px;padding:0 15px 0 44px;background:#fff;color:var(--ink);font:inherit;outline:none}.search-wrap input:focus{border-color:#6087e6;box-shadow:0 0 0 3px #245bdb1a}.search-icon{position:absolute;left:15px;top:10px;color:#6a7890;font-size:1.2rem}
@@ -96,7 +96,7 @@ main{max-width:1120px;margin:auto;padding:35px 20px 64px}.hero{border-radius:26p
 <p class="eyebrow">Free everyday utility tools</p>
 <h1 id="hero-title">Get everyday tasks done, simply.</h1>
 <p>Useful online tools for images, PDFs, QR codes, calculations and text. Choose a tool below—no account needed for these browser-based utilities.</p>
-<div class="hero-points"><span>13 free tools</span><span>Mobile-friendly</span><span>Simple to use</span></div>
+<div class="hero-points"><span>13 free tools</span><span>Mobile-friendly</span><span>Simple to use</span><button class="share-site" id="share-kaamki" type="button">Share KaamKi ↗</button><span id="share-status" role="status" aria-live="polite"></span></div>
 </section>
 <section class="tools-section" id="all-tools" aria-labelledby="tools-title">
 <div class="section-heading"><div><h2 id="tools-title">Explore all 13 free tools</h2><p>Search or filter to find the right tool for your task.</p></div><span class="tool-count" id="visible-count">13 tools available</span></div>
@@ -157,6 +157,18 @@ __TOOL_CARDS__
   apply();
  }));
  input.addEventListener('input',apply);
+ const shareButton=document.getElementById('share-kaamki');
+ const shareStatus=document.getElementById('share-status');
+ if(shareButton){
+  shareButton.addEventListener('click',async()=>{
+   const shareData={title:'KaamKi – Free Online Tools',text:'Try KaamKi: free tools for images, PDFs, QR codes, calculations and text.',url:window.location.href};
+   try{
+    if(navigator.share){await navigator.share(shareData);shareStatus.textContent='Thanks for sharing KaamKi!';}
+    else if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(shareData.url);shareStatus.textContent='Website link copied. Share it with others!';}
+    else{shareStatus.textContent='Copy the website address from your browser to share KaamKi.';}
+   }catch(error){if(error&&error.name!=='AbortError')shareStatus.textContent='Sharing is unavailable. You can copy the website address instead.';}
+  });
+ }
 })();
 </script>
 </body></html>
