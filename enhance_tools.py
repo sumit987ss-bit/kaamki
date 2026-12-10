@@ -62,6 +62,7 @@ button.secondary,.presets button{background:#eff4ff;border-color:#dce6fa;color:#
 textarea{min-height:230px}.toolbar{justify-content:space-between}
 footer{background:#fff;border-top:1px solid #e1e8f2;margin-top:34px}
 @media(max-width:640px){.intro{padding:20px;border-radius:17px}.panel{padding:17px}.head .eyebrow{display:none}.trust{gap:7px;font-size:.8rem}.result strong{font-size:1.8rem}}
+.share-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e0e7f3;border-radius:16px;padding:16px 18px;margin:18px 0}.share-panel strong{margin-right:auto}.share-panel button{box-shadow:none}.share-status{width:100%;font-size:.88rem;color:#4c5f7c;margin:0}
 
 """
 
@@ -87,7 +88,25 @@ def page_html(slug, tool):
     url=f"{BASE}/{slug}/"
     schema={"@context":"https://schema.org","@type":"WebApplication","name":tool["name"],"url":url,"description":tool["description"],"applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
     crumb={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":tool["name"],"item":url}]}
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tool["title"]}</title><meta name="description" content="{tool["description"]}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{tool["title"]}"><meta property="og:description" content="{tool["description"]}"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary"><script type="application/ld+json">{json.dumps(schema)}</script><script type="application/ld+json">{json.dumps(crumb)}</script><link rel="icon" href="/favicon.svg"><style>{STYLE}</style></head><body><header><div class="head"><a class="brand" href="/">Kaam Ki ✦</a><span class="eyebrow">FREE TOOLS · NO SIGN-UP</span><a class="back" href="/">← All KaamKi tools</a></div></header><main><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/">All tools</a> › <span>{tool["name"]}</span></nav><section class="intro"><p class="eyebrow">KAAMKI ONLINE TOOL</p><div class="trust"><span>✦ Free to use</span><span>◈ No account needed</span><span>↗ Runs in your browser</span></div></section>{tool["html"]}<p class="hint">Free to use · No sign-up · Calculations run locally in your browser.</p></main><footer><a href="/">KaamKi home</a> · <a href="/guides/">Tool guides</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/terms/">Terms</a><br>© 2026 KaamKi</footer><script>{SCRIPT[slug]}</script></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tool["title"]}</title><meta name="description" content="{tool["description"]}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{tool["title"]}"><meta property="og:description" content="{tool["description"]}"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary"><script type="application/ld+json">{json.dumps(schema)}</script><script type="application/ld+json">{json.dumps(crumb)}</script><link rel="icon" href="/favicon.svg"><style>{STYLE}</style></head><body><header><div class="head"><a class="brand" href="/">Kaam Ki ✦</a><span class="eyebrow">FREE TOOLS · NO SIGN-UP</span><a class="back" href="/">← All KaamKi tools</a></div></header><main><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/">All tools</a> › <span>{tool["name"]}</span></nav><section class="intro"><p class="eyebrow">KAAMKI ONLINE TOOL</p><div class="trust"><span>✦ Free to use</span><span>◈ No account needed</span><span>↗ Runs in your browser</span></div></section>{tool["html"]}<p class="hint">Free to use · No sign-up · Calculations run locally in your browser.</p><section class="share-panel" aria-label="Share this tool"><strong>Found this tool useful?</strong><button id="share-tool" type="button">Share this tool ↗</button><button id="copy-tool-link" class="secondary" type="button">Copy link</button><p class="share-status" id="share-tool-status" role="status" aria-live="polite"></p></section></main><footer><a href="/">KaamKi home</a> · <a href="/guides/">Tool guides</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/terms/">Terms</a><br>© 2026 KaamKi</footer><script>{SCRIPT[slug]}</script><script>
+(function(){
+ const shareButton=document.getElementById('share-tool');
+ const copyButton=document.getElementById('copy-tool-link');
+ const status=document.getElementById('share-tool-status');
+ const data={title:document.title,text:'Try this free KaamKi tool: '+document.title,url:window.location.href};
+ if(shareButton)shareButton.addEventListener('click',async()=>{
+  try{
+   if(navigator.share){await navigator.share(data);status.textContent='Thanks for sharing KaamKi!';}
+   else if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(data.url);status.textContent='Link copied. Share it with others!';}
+   else{status.textContent='Use Copy link to share this tool.';}
+  }catch(error){if(error&&error.name!=='AbortError')status.textContent='Sharing unavailable. Try Copy link.';}
+ });
+ if(copyButton)copyButton.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(data.url);status.textContent='Tool link copied!';}
+  catch(error){status.textContent='Clipboard unavailable. Copy the page address from your browser.';}
+ });
+})();
+</script></body></html>'''
 
 dist=Path("dist")
 for slug,tool in TOOLS.items():
